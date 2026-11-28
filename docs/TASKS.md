@@ -562,7 +562,7 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [ ] Question ouverte : le quart seul (sans partenaire) reste en quatre temps.
 - [ ] R8 (pas du guideur de 54 cm) à revoir avec le centre du quart entre les danseurs.
 
-## La posture du couple : plus bas, sans rebond, la suiveuse sur l'avant-pied, le guideur à plat (#230, #231)
+## La posture du couple : plus bas, sans rebond, le guideur à plat (#230, #231)
 
 - [x] Spec ([spec](spec-posture-basse.md)) ; issues #230 et #231.
 - [x] Sans rebond (décidé le 28 nov.) : `bounce` à 0 dans `GUIDE_GINGA` et `GUIDE_EIGHT` ; R12 et R30 réécrites ;
@@ -570,11 +570,11 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [x] Le bassin tenu au niveau du pas de base (`PAIR_HOLD`) : pas de base, marche, ida e volta, quart de tour.
 - [x] Le guideur pieds à plat dans toutes les figures (0,1° au plus sur le GLB).
 - [x] Candidats du niveau (`plusBas4`, `plusBas6`, `plusBas8`) et des talons de la suiveuse (`talons5`, `talons7`,
-  `talons9`) derrière `?essai=`.
-- [x] Autre lecture des talons : `talonsMontent` (son bassin monte avec eux, ses genoux comme ceux du guideur).
-- [ ] Avec `talonsMontent` : plexus (R4) et cadre des bras, les bassins à des hauteurs différentes.
-- [ ] Films des candidats (pas de base, quart de tour, marche) et vote.
-- [ ] Après le vote : candidats élus par défaut, croisements d'os et R4, R9, R33 mesurés avec eux.
+  `talons9`, et `talonsMontent` pour l'autre lecture) derrière `?essai=`, filmés.
+- [x] Vote du 28 nov. : le couple 6 cm plus bas (`PAIR_LOWER`), par défaut ; les talons de la suiveuse abandonnés ;
+  interrupteurs retirés.
+- [ ] Croisements d'os et R4, R9, R33 mesurés au nouveau niveau.
+- [ ] Film de la version par défaut (avant/après, vue libre et vue du guideur) avant la fusion.
 - [ ] Le danseur seul : ses pieds et son niveau (question ouverte au propriétaire).
 - [ ] Les sorties tenues au niveau du pas de base (avec #228).
 

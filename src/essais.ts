@@ -15,6 +15,8 @@
  * la tenue sur le côté reste une option de l'app (`?tenue=cote`, `TENUE` dans src/upperBody.ts).
  * Exercices d'isolation (#206) : votes des 24 et 25 novembre 2026 (amplitude moyenne ; trois vitesses, posé puis fluide ;
  * le huit qui alterne glisse et tourne, une mesure chacun) devenus le comportement ; leurs interrupteurs retirés.
+ * Posture du couple (#230, #231) : le couple 6 cm plus bas choisi le 28 novembre 2026 (`PAIR_LOWER` dans src/placement.ts) ;
+ * `plusBas4`, `plusBas6`, `plusBas8` retirés ; les talons de la suiveuse (`talons5|7|9`, `talonsMontent`) abandonnés.
  */
 export const ESSAIS = {
   /** Témoin : ne change rien. Sert à filmer le comportement actuel image par image hors du mode paire. */
@@ -22,16 +24,6 @@ export const ESSAIS = {
   /** #179 : les mains jointes sur le côté du couple, plus bas et plus près, coudes détendus, avec la prise du
    * 22 novembre (l'attitude choisie les tient au niveau des épaules, emboîtées). */
   mainsBasses: "mains jointes sur le côté du couple, plus bas",
-  /** #230 : le couple plus bas, genoux plus fléchis sous le même plancher (R43), dans toutes ses figures. */
-  plusBas4: "couple 4 cm plus bas",
-  plusBas6: "couple 6 cm plus bas",
-  plusBas8: "couple 8 cm plus bas",
-  /** #231 : en couple, la suiveuse sur l'avant-pied dans toutes les figures, talons levés de 5, 7 ou 9 cm. */
-  talons5: "suiveuse sur l'avant-pied, talons à 5 cm",
-  talons7: "suiveuse sur l'avant-pied, talons à 7 cm",
-  talons9: "suiveuse sur l'avant-pied, talons à 9 cm",
-  /** #231, autre lecture, avec `talons5|7|9` : les talons la grandissent, son bassin monte avec eux, ses genoux pliés comme ceux du guideur. */
-  talonsMontent: "talons : son bassin monte avec eux, genoux pliés comme ceux du guideur",
 } as const;
 export type Essai = keyof typeof ESSAIS;
 
@@ -44,10 +36,3 @@ const actifs: ReadonlySet<string> = new Set((demande ?? "").split(",").filter(Bo
 export const essai = (cle: Essai): boolean => actifs.has(cle);
 /** Une capture d'élection est en cours : l'avance image par image (`sortieBeat`) vaut dans tous les modes. */
 export const essaiEnCours = (): boolean => actifs.size > 0;
-
-/** #230 : de combien le niveau du couple descend (m, négatif), selon le candidat demandé (0 sans `?essai=`). */
-export const niveauCouple = (): number => (essai("plusBas8") ? -0.08 : essai("plusBas6") ? -0.06 : essai("plusBas4") ? -0.04 : 0);
-/** #231 : hauteur des talons de la suiveuse en couple (m), selon le candidat demandé (0 sans `?essai=`). */
-export const talonsSuiveuse = (): number => (essai("talons9") ? 0.09 : essai("talons7") ? 0.07 : essai("talons5") ? 0.05 : 0);
-/** #231 : avec des talons, son bassin monte avec eux au lieu que ses genoux compensent (autre lecture, à élire). */
-export const talonsMontent = (): boolean => essai("talonsMontent");

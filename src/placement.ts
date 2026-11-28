@@ -79,3 +79,6 @@ export function endCoupling(beat: number, offset: PlacementOffset): number {
  * the feet stand lowering it through a smooth minimum of `soft` (m). The basic step, the walks, the ida e volta and the
  * quarter turn hold it; the sorties do not yet (#228). */
 export const PAIR_HOLD = { dip: -0.03, soft: 0.01 };
+/** #230 (owner, 28 Nov. 2026, chosen among 4, 6 and 8 cm): the couple dances this much lower (m) in all its figures, the
+ * knees bending more under the same floor (R43); it gives the held figures their reach when the steps are long. */
+export const PAIR_LOWER = -0.06;
