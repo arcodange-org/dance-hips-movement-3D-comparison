@@ -179,9 +179,9 @@ const amps = process.env.AMP ? process.env.AMP.split(',').map(Number) : [1];
 for (const ginga of settings) for (const kind of KINDS) for (const styleKey of stylesOf(kind)) for (const amp of amps) {
   const pair = couple(), key = `${ginga} ${kind}`;
   // #163: three crossings of #157 sat between two samples taken every eighth of a beat, in the sorties. The
-  // default (the largest setting) is now sampled every sixteenth there and in the ida e volta. Not in the
-  // quarter turn: in suave it crosses bones at 0.94 without any ginga (the figure's own defect, #165).
-  const tight = /^sortie|^ida/.test(kind);
+  // default (the largest setting) is now sampled every sixteenth there and in the ida e volta. #211: and in the quarter turn
+  // in two beats, whose knees met at 0.81 between two eighths (game sessions, semba and suave).
+  const tight = /^sortie|^ida|^quart$/.test(kind);
   for (let beat = 0; beat <= beatsOf(kind) + 1e-9; beat += ginga !== DEFAULT ? .25 : tight ? .0625 : .125) {
     pose(pair, kind, beat, ginga, styleKey, amp);
     for (const f of pair) check(minimumBoneY(f.r) >= -.0001, `${key} floor ${styleKey} ${amp} ${beat}`, `${key} floor`);
