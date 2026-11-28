@@ -30,6 +30,8 @@ const api = await import(bundle.href); unlinkSync(bundle);
 if (process.env.IDA_POIDS) api.setIdaWeightProto(process.env.IDA_POIDS);
 // #210: IDA_GINGA=tenu holds the ginga between two go-and-returns (the model before).
 if (process.env.IDA_GINGA) api.setIdaGingaFlow(process.env.IDA_GINGA);
+// #208: QUART=<candidat> measures a candidate quarter turn (`?quart=` in the app).
+if (process.env.QUART) api.setQuartProto(process.env.QUART);
 const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 const styles = m => Object.keys(api.STYLES).filter(k => api.movementAllowed(k, m));
 const range = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
