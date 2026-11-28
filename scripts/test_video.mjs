@@ -342,7 +342,10 @@ const durees = existsSync(FICHE_DUREES) ? JSON.parse(readFileSync(FICHE_DUREES, 
   // et 4 ; le pied qui marque ne prend pas le poids ; le bassin change de ligne (bien plus loin que les autres).
   for (const s of ["kizomba", "semba"]) {
     assert.deepEqual(parTemps(s), [0, 0, 1, 1, 0, 0, 1, 1], `${s} : deux temps sur chaque pied (${m[s].poids.partDroiteSurLeTemps})`);
-    assert.equal(m[s].poids.arrivees, "DGDG", `${s} : une arrivée tous les deux temps, la marque ne prend pas le poids`);
+    // Depuis #209 (la hanche d'abord), le poids arrive sur le temps : 0, 2, 4, 6, en commençant par la gauche.
+    const { arrivees, instants } = m[s].poids;
+    assert.ok(/^(GD){2}$|^(DG){2}$/.test(arrivees) && instants.every((t, i) => i === 0 || Math.abs(t - instants[i - 1] - 2) < 0.1),
+      `${s} : une arrivée tous les deux temps, la marque ne prend pas le poids (${arrivees} à ${instants})`);
     assert.ok(m[s].bassin.cote > 2 * Math.max(m.kompa.bassin.cote, m.zouk.bassin.cote), `${s} : change de ligne (${m[s].bassin.cote} cm)`);
   }
   assert.deepEqual([m.tarraxinha.poids.arrivees, m.suave.poids.arrivees], ["", ""], "tarraxinha, suave : le poids ne passe qu'en partie");
