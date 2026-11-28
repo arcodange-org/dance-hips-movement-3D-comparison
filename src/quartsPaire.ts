@@ -32,7 +32,9 @@ export interface QuartVirgula { beyond: number; beside?: number; pivot?: boolean
   chestLead?: number;
   /** #211 (owner, 28 Nov. 2026): beats of one quarter; 2: the first steps land on « 1 », the couple turns and is back in
    * the neutral position on « 2 » (`QUART_TWO`). Four beats when absent. */
-  beats?: 2 }
+  beats?: 2;
+  /** #211 (owner, 28 Nov. 2026): the pelvis held at the level of the basic step all along the quarter (`QUART_HOLD`). */
+  hold?: boolean }
 export const QUART_AFTER = 0.4;
 export const QUART_TODAY: QuartVirgula = { beyond: 0, turn: "aujourdhui" };
 export const QUART_CANDIDATES: Record<string, QuartVirgula> = {
@@ -80,10 +82,18 @@ export const QUART_RECUL = { close: [3.1, 3.8], lift: 0.005, pelvis: 0.85, stay:
  * the plexus contact (R4) and so turn with the partner, 30° on « 1 », towards the coming turn: turned 15° only
  * (`chestLead`, as filmed), they parted 16 cm on « 1 » (R4: 6 cm), still shown by `?quart=buste15`. */
 QUART_CANDIDATES.deuxTemps = { ...QUART_FOUR, beats: 2 };
-export const QUART_ELECTED: QuartVirgula = { ...QUART_FOUR, beats: 2, pivot: true };
+/** Owner, 28 Nov. 2026, after the films of the elected quarter (R3, R12, R15): the ginga goes on in the quarter, the pelvis
+ * stays at the same height all along and the upper body with it; the hips move and the bent legs seek the floor (`hold`).
+ * Without it (`?quart=hauteurLibre`, as on eeeb795) his pelvis went up 2 cm as his feet came together and down 5 cm as they
+ * parted (80.5 to 86.2 cm), hers 3.8 cm (spec #211, « Le bassin à hauteur constante »). */
+export const QUART_ELECTED: QuartVirgula = { ...QUART_FOUR, beats: 2, pivot: true, hold: true };
 QUART_CANDIDATES.deuxTempsRecul = QUART_ELECTED;
 QUART_CANDIDATES.buste15 = { ...QUART_ELECTED, chestLead: 15 * Math.PI / 180 };
 QUART_CANDIDATES.quatreTemps = QUART_FOUR;
+QUART_CANDIDATES.hauteurLibre = { ...QUART_ELECTED, hold: false };
+/** #211 (`hold`): the pelvis at the basic step's level (`dip`: its lowest, `PLACE_PAIR.dip`), lowered by the legs' reach
+ * through a smooth minimum `soft` (m) wide (`holdLevel` of `applyPose`). */
+export const QUART_HOLD = { dip: -0.03, soft: 0.01 };
 
 /** #208 (`entreLesPas`): the leader's G knee points where its foot does (the virgula turned out to the left, the
  * pelvis not yet turned); his trailing D knee opens `right` rad outwards meanwhile, in proportion; the follower's D
@@ -231,6 +241,16 @@ export const QUART_TWO = {
    * 0.5 with the game's ginga (3 to 8 poses from 3 to 6); going straight back first and to her right late instead, her
    * foot stayed in the lane his G arrives in. */
   backEase: 8,
+  /** Held level (`hold`): the standing knees (his D, her G) lead into the turn, to their left, by `angle` (rad) over the
+   * window where the first feet leave (beats of the quarter). */
+  kneeLead: { angle: 0.3, moving: { leader: 1, follower: 0 }, from: [0.3, 0.55], until: [0.75, 1.0] },
+  /** Held level: his place round C (`root`) goes further by « 1 » and while the block turns, over his virgula. */
+  rootHeld: { knots: [[0, 0], [0.35, 0.012], [1, 0.53], [1.4, 0.6], [2, 1]] as [number, number][], drift: QUART_ROOT.drift },
+  /** Held level: the trailing heel (his D, her G) rises on its ball (rad) while the first foot carries the dancer. */
+  heel: { leader: 0.3, follower: 0.25 }, heelFade: 0.8,
+  /** Held level: the trailing heel rises over this window (beats of the quarter), as the weight arrives on the first foot
+   * (rising with that foot's flight, from 0.75 the standing knees met: his D thigh, her G knee). */
+  heelFrom: [0.7, 0.95],
 };
 /** Pelvis and style during the pair quarter turns (calibrated, docs/spec-quarts-paire.md):
  * - #106: pelvis and upper body turn as one block with the feet, half the quarter with the first foot
@@ -375,10 +395,12 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     // #106: the leader's trailing D rises on its ball once his G carries him (the pelvis then stays up
     // instead of dropping and pushing the front knee into the partner), until its own push-off.
     let { pitch, pivot } = gait;
-    const heel = follower || index === 0 ? 0 : QUARTS_BODY.heel;
+    const heel = index === 0 ? 0 : span === 2 && QUART_PROTO.v.hold ? QUART_TWO.heel[follower ? "follower" : "leader"] : follower ? 0 : QUARTS_BODY.heel;
     if (heel > 0) {
-      const push = GAIT.push * Math.max(0, Math.min(1, roll));
-      const trail = heel * p1 * (raw <= 0 ? 1 : push > 0 && raw < push ? 1 - smooth(raw / push) : 0);
+      // Held level: the heel comes down over the start of the flight instead of at once (it bounds the pelvis there).
+      const push = span === 2 && QUART_PROTO.v.hold ? QUART_TWO.heelFade : GAIT.push * Math.max(0, Math.min(1, roll));
+      const rise = span === 2 && QUART_PROTO.v.hold ? smooth((now.q - QUART_TWO.heelFrom[0]) / (QUART_TWO.heelFrom[1] - QUART_TWO.heelFrom[0])) : p1;
+      const trail = heel * rise * (raw <= 0 ? 1 : push > 0 && raw < push ? 1 - smooth(raw / push) : 0);
       if (trail > pitch) { pitch = trail; pivot = "ball"; }
     }
     const lift = raw > 0 && raw < 1 ? Math.max(gait.lift, GAIT.liftPeak * 0.35 * Math.sin(Math.PI * raw) ** 2)
@@ -420,7 +442,7 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     const kept = about(c, start.root, QUARTER * quartRootShare(now.q)), back = { x: start.root.x, z: start.root.z + QUART_RECUL.pelvis * QUART_PROTO.v.back! };
     rootPoint = about(c, { x: mix(kept.x, back.x, over), z: mix(kept.z, back.z, over) }, base);
   } else if (between) {
-    const placed = quartRootShare(now.q);
+    const placed = quartRootShare(now.q, !follower && span === 2 && QUART_PROTO.v.hold ? QUART_TWO.rootHeld : undefined);
     rootPoint = about(c, about(c, start.root, QUARTER * placed), base);
   } else {
     const rigid = about(c, start.root, (QUARTER / 2) * (a1 + a2)), diagonal = diagonalRoot(c, start.root, QUARTS_BODY.extremity, a1, a2);
@@ -454,13 +476,17 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     const own = follower ? toFollower(couple.follower.root) : couple.leader.root, partner = follower ? toFollower(couple.leader.root) : couple.follower.root;
     chestOwn = Math.atan2(partner.x - own.x, partner.z - own.z) + chestYaw + leadAt(((now.q - (follower ? QUART_RECUL.lag : 0)) + span) % span);
   }
+  const kl = QUART_TWO.kneeLead, lead = span === 2 && QUART_PROTO.v.hold ? kl.angle * smooth((now.q - kl.from[0]) / (kl.from[1] - kl.from[0]))
+    * (1 - smooth((now.q - kl.until[0]) / (kl.until[1] - kl.until[0]))) : 0;
+  const kneeYawSide = { L: kneeOut > 0 ? -QUART_KNEE.left * kneeOut : 0, R: kneeOut > 0 ? QUART_KNEE.right * kneeOut / QUARTER : herOut > 0 ? herOut : 0 };
+  if (follower) { kneeYawSide.L -= lead; kneeYawSide.R -= lead * kl.moving.follower; } else { kneeYawSide.R -= lead; kneeYawSide.L -= lead * kl.moving.leader; }
   return { beat: b, action, moving, feet, root, rootYaw: bodyYaw, chestYaw, ...(chestOwn !== undefined ? { chestOwn } : {}),
-    ...(kneeOut > 0 ? { kneeYawSide: { L: -QUART_KNEE.left * kneeOut, R: QUART_KNEE.right * kneeOut / QUARTER } } : {}),
-    ...(herOut > 0 ? { kneeYawSide: { L: 0, R: herOut } } : {}), loadR, loadL: 1 - loadR,
+    ...(kneeYawSide.L !== 0 || kneeYawSide.R !== 0 ? { kneeYawSide } : {}), loadR, loadL: 1 - loadR,
     coupling: QUARTS_BODY.coupling * Math.min(1, Math.hypot(o.x, o.z) / 0.05), cyclic: true, kneeCap: mix(QUARTS_BODY.kneeCap, QUARTS_BODY.crossing.kneeCap, crossing), sway: QUARTS_BODY.sway,
     rotationCap: mix(QUARTS_BODY.rotationCap, QUARTS_BODY.crossing.rotationCap, crossing),
     dip: mix(QUARTS_BODY.dip, 0, crossing),
     // #163: back to the cap over the end of the quarter, whatever the figure that follows.
     gingaCap: QUARTS_GINGA.cap, gingaCapRoom: { sway: ending, bounce: ending },
+    ...(QUART_PROTO.v.hold ? { holdLevel: QUART_HOLD } : {}),
     };
 }

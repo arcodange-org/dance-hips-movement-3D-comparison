@@ -175,7 +175,9 @@ for (const follower of [false, true]) {
         const lowest = Math.min(...f.model.legs[side].sole.map(p => p.clone().applyMatrix4(f.r['foot' + side].matrixWorld).y));
         near(lowest, 0, 1e-4, `${side} on the floor q${quarter} t${t.toFixed(2)}`);
         const pitch = api.sampleQuartsPaire(B * quarter + t, follower, { L: f.model.legs.L.rest, R: f.model.legs.R.rest }, api.placementOffset('quinconce', 1)).feet[side].pitch ?? 0;
-        assert(follower || k === 0 ? Math.abs(pitch) < 1e-12 : pitch >= 0 && pitch <= api.QUARTS_BODY.heel + 1e-12, `${side} flat or on its ball q${quarter} t${t.toFixed(2)}: ${pitch}`);
+        // #211: with the held level, the trailing foot of both dancers (his D, her G) rises on its ball (`QUART_TWO.heel`).
+        const heel = TWO && api.QUART_PROTO.v.hold ? api.QUART_TWO.heel[follower ? 'follower' : 'leader'] : follower ? 0 : api.QUARTS_BODY.heel;
+        assert(k === 0 ? Math.abs(pitch) < 1e-12 : pitch >= -1e-12 && pitch <= heel + 1e-12, `${side} flat or on its ball q${quarter} t${t.toFixed(2)}: ${pitch}`);
       }
     }
   }
@@ -240,6 +242,9 @@ console.log('PASS partage du placement des quarts en paire');
 // basic step). A pelvis that anticipates it, even lowered by 5 mm, crosses the bones (docs/spec-bassin-continu.md).
 // #211: in two beats the same way is covered twice as fast (kizomba, 28 Nov. 2026: 465 cm/beat² on the ground, 80 cm per
 // beat at most; yaw 421 °/beat², the quarter turned within « 2 », 149 to 168 in four beats).
+// #211 (owner, 28 Nov. 2026, R3, R12, R15): the pelvis stays at the height of the basic step all along the quarter (the
+// basic step around it: 1.4 cm, 4.5 cm per beat). Held: 1.1 to 1.7 cm, 13 cm per beat at most; before, 3.3 to 5.7 cm and
+// 32 cm per beat (`?quart=hauteurLibre`).
 {
   const { pelvisSession, zoneOf } = await import('./bassin_mesure.mjs');
   const LIMIT = TWO ? { a: 500, ay: 1100, ar: 300, aw: 450, vmax: 85 } : { a: 350, ay: 1100, ar: 300, aw: 200, vmax: 60 };
@@ -253,11 +258,20 @@ console.log('PASS partage du placement des quarts en paire');
       for (const key of ['a', 'aw', ...(styleKey === 'semba' ? [] : ['ay', 'ar'])])
         assert(z[key].value < LIMIT[key], `${styleKey} ${role}: ${key} ${z[key].value.toFixed(0)} at ${z[key].t.toFixed(2)} (≤ ${LIMIT[key]})`);
       assert(z.vmax < LIMIT.vmax, `${styleKey} ${role}: top speed ${z.vmax.toFixed(1)} cm per beat`);
+      if (TWO && api.QUART_PROTO.v.hold) {
+        const inside = rows.filter(r => r.t >= 0 && r.t <= end), ys = inside.map(r => r.y), range = Math.max(...ys) - Math.min(...ys);
+        const vy = Math.max(...inside.map(r => Math.abs(r.vy)));
+        assert(range < 2 && vy < 15, `${styleKey} ${role}: pelvis height varies ${range.toFixed(1)} cm, ${vy.toFixed(1)} cm per beat (≤ 2, 15)`);
+        if (!worst.height || range > worst.height.range) worst.height = { range, styleKey, role };
+        if (!worst.vy || vy > worst.vy.vy) worst.vy = { vy, styleKey, role };
+      }
       for (const key of ['a', 'ay', 'aw', 'ar']) if (!worst[key] || z[key].value > worst[key].value) worst[key] = { ...z[key], styleKey, role };
       if (!worst.vmin || z.vmin.value < worst.vmin.value) worst.vmin = { ...z.vmin, styleKey, role };
     }
   }
   const say = k => `${worst[k].value.toFixed(0)} (${worst[k].styleKey}, ${worst[k].role}, ${worst[k].t.toFixed(2)})`;
   console.log(`PASS #208 : bassin du quart de tour sans arrêt (au moins ${worst.vmin.value.toFixed(1)} cm par temps), accélération au sol ${say('a')}, `
-    + `en hauteur ${say('ay')}, lacet ${say('aw')}, roulis ${say('ar')} ; jonctions comprises`);
+    + `en hauteur ${say('ay')}, lacet ${say('aw')}, roulis ${say('ar')} ; jonctions comprises`
+    + (worst.height ? ` ; hauteur du bassin tenue : ${worst.height.range.toFixed(1)} cm au plus (${worst.height.styleKey}, ${worst.height.role}), `
+      + `${worst.vy.vy.toFixed(1)} cm par temps (${worst.vy.styleKey}, ${worst.vy.role})` : ''));
 }

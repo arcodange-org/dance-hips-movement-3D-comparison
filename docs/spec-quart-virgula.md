@@ -322,6 +322,74 @@ plus ouverte ; celui de la suiveuse, 52,7) et `scripts/fixtures/saccades.json` (
 3,2 cm en hauteur en un huitième de temps à 1,06, quand son G part, contre 2,3 en quatre temps ; les autres figures
 bougent de 1 à 2 mm, les séances du mode jeu ayant des quarts plus courts).
 
+## Le bassin à hauteur constante (28 novembre)
+
+Après les films du quart retenu, le propriétaire a précisé la règle (R3, R12, R15) : pendant le quart, le ginga continue.
+Le bassin reste à la même hauteur tout du long, donc le buste et la tête aussi ; ce sont les hanches qui bougent, et les
+jambes fléchies qui cherchent l'énergie du sol. La sortie garçon reste sans tour (#220) ; c'est ce quart en deux temps
+qu'on révise.
+
+**Pourquoi le bassin montait et descendait** (eeeb795, encore visible sous `?quart=hauteurLibre`) : dans le quart, les
+genoux étaient tenus au plus droit que permet R43 (30°) et l'abaissement du style presque effacé (`dip` −0,8 cm, −3 cm
+dans le pas de base). Le bassin montait donc dès que les pieds se rapprochaient (85,8 cm entre 0,6 et 0,8, pieds sous
+les hanches) et descendait dès qu'ils s'écartaient : à 1,4, la virgula du guideur était à 21 cm devant sa hanche et son
+D à 23 cm derrière (80,6 cm) ; au « 1 », le G de la suiveuse était encore à plat à 26 cm devant elle (81,3 cm).
+
+**Ce qui change** (`hold` de `QUART_ELECTED`, réglages dans `QUART_TWO`) :
+
+- **Le niveau tenu** (`holdLevel` d'`applyPose`, `QUART_HOLD`) : le bassin est tenu au niveau du pas de base, celui
+  qu'il aurait les deux pieds sous les hanches, abaissé comme le pas de base l'abaisse (le style, borné à −3 cm comme
+  `PLACE_PAIR.dip`). La portée des jambes, depuis l'endroit où sont les pieds, ne fait plus que l'abaisser, par un
+  minimum doux (1 cm). Les pieds se rapprochent : les genoux plient au lieu que le bassin monte. Le petit rebond (#157)
+  vient par-dessus, le même pour les deux danseurs, et s'efface pendant que les jambes se croisent, comme avant (gardé
+  là, il s'ajoutait à la portée sur le « 1 » : 2,1 cm).
+- **Les genoux entrent dans le tour** (`kneeLead`) : tenus plus bas, les genoux d'appui (son D, son G à elle) se
+  rencontraient face à face quand les premiers pieds partent (0,5 à 0,625 : 29 croisements d'os sur 288 poses en
+  quinconce ; il aurait fallu remonter le bassin de 1,5 cm à cet endroit, ce qu'il faisait avant). De 0,3 à 1,0, ses
+  deux genoux et le genou G de la suiveuse tournent de 17° vers le tour, vers leur gauche : plus aucun croisement.
+- **Son bassin au-dessus de la virgula** (`rootHeld`) : la place de son bassin autour de C est à 53 % du quart au « 1 »
+  (45 %) et à 60 % à 1,4 (47 %), sur la même courbe monotone que `QUART_ROOT`. Le poids est sur la virgula : le bassin
+  vient au-dessus. Le tenir par une borne sur la distance hanche-cheville faisait un à-coup au sol quand la borne
+  lâchait (972 cm/temps² à 1,67).
+- **Le talon arrière** (`heel`, `heelFrom`, `heelFade`) : son D (17°) et le G de la suiveuse (14°) montent sur
+  l'avant-pied de 0,7 à 0,95, quand le poids arrive sur le premier pied, et redescendent pendant les premiers 80 % de
+  leur vol au lieu de retomber d'un coup. Montés plus tôt (avec le vol du premier pied), leurs genoux se rencontraient à
+  0,75 (60 croisements) ; plus tard (dès 0,85), les deux bassins plongeaient à 0,9 (15 cm par temps). Plus haut (20°
+  pour lui), sa cuisse D touchait la rotule G de la suiveuse à 1,25 avec le ginga du mode jeu ; plus bas pour elle
+  (11°), son bassin sautait de 14 cm par temps quand son G part.
+
+Mesuré (mode jeu, kizomba, quinconce, amplitude 1, guideur / suiveuse ; pas de base autour : 82,9 à 84,3 cm, soit
+1,4 cm, et 4,5 cm par temps au plus) :
+
+| | eeeb795 (`?quart=hauteurLibre`) | retenu |
+| --- | --- | --- |
+| hauteur du bassin pendant le quart | 80,5 à 86,2 (5,7 cm) / 81,3 à 85,1 (3,8 cm) | **82,8 à 84,5 (1,7 cm) / 83,0 à 84,5 (1,4 cm)** |
+| vitesse verticale au plus | 14,3 / 31,9 cm par temps | 11,9 / 8,1 |
+| accélération verticale au plus | 470 / 780 cm/temps² | 493 / 295 |
+| accélération au sol au plus | 465 / 434 | 345 / 434 |
+| genoux au plus | 48° / 48° | 45° / 50° |
+| os croisés (`sonde_croisements_couple`, 288 poses, trois placements ; ginga du mode jeu) | 0 | 0 |
+| contact des plexus (R4, `test_ecarts_regles`) | 8,4 cm | 9,0 cm (suave, au « 1 ») |
+| pas du guideur (R8) | 54,8 cm | 53,9 cm |
+
+Les autres styles, amplitude 1 : semba 1,6 / 1,3 cm, suave 1,7 / 1,1, tarraxinha 1,5 / 1,3, kompa 2,0 / 1,9 (son pas de
+base : 1,9 à 2,0), zouk 2,1 / 1,5 ; kizomba à l'amplitude 0,5 : 1,7 / 1,4, à l'amplitude 2 : 3,1 / 1,3. Accélération
+verticale du guideur : semba 697 → 622, suave 508 → 422 ; de la suiveuse : semba 726 → 455, suave 1 023 → 350. Buste et
+tête suivent le bassin.
+
+R4 : son bassin plus avancé au « 1 » éloigne les bustes à cet instant en suave (7,1 cm → 9,0). Ramener sa place à 49 %
+au « 1 » rendait 7,8 cm, mais le bassin du guideur variait de 1,9 cm et accélérait à 600 cm/temps² : la hauteur passe
+avant, le cliquet est enregistré à nouveau (`scripts/fixtures/ecarts-regles.json`).
+
+**Reste**, hors de ce correctif :
+
+- Le petit rebond du pas de base (1,4 cm, #157) est gardé dans le quart, pour qu'il ressemble au pas de base qui
+  l'entoure. L'enlever partout est une question au propriétaire.
+- Juste après le quart, le pas de base monte à 85,0 cm pendant un temps (kizomba ; pareil sous `?quart=hauteurLibre`) :
+  c'est le raccord du pas de base, à regarder à part.
+- Les autres lectures du quart (`?quart=quatreTemps`, `deuxTemps` et les candidats d'avant) gardent leur hauteur
+  d'origine : ce sont des archives.
+
 ## À vérifier une fois élu (tests sur le GLB réel, `scripts/test_quarts_paire.mjs`)
 
 - Contraintes de la spec #37 inchangées : fin de chaque quart égale au départ tourné d'un quart autour de C, retour au
@@ -355,8 +423,9 @@ Ce qui borne le trajet, mesuré sur les os : un bassin encore derrière la virgu
 portée de la jambe arrière, 1 400 à 3 000 cm/temps²). Étaler davantage demanderait que les premiers pieds partent plus
 tôt (aujourd'hui à 0,4 temps, posés sur le temps 1) : c'est le dessin de la figure, à soumettre au propriétaire.
 
-**Reste** : la hauteur suit la portée des jambes (468 à 1 020 cm/temps² selon le style et le rôle, contre 507 à 914
-avant ; 44 dans le pas de base) : quand un pied part, roule ou se pose, la jambe qui borne la hauteur change. Un bassin
+**Reste** (réglé le 28 novembre pour le quart en deux temps : « Le bassin à hauteur constante » ci-dessus) : la hauteur
+suit la portée des jambes (468 à 1 020 cm/temps² selon le style et le rôle, contre 507 à 914 avant ; 44 dans le pas de
+base) : quand un pied part, roule ou se pose, la jambe qui borne la hauteur change. Un bassin
 qui anticipe cette borne, même abaissé de 5 mm, croise les os de cette figure (spec du bassin continu, #221). Garde dans
 `scripts/test_quarts_paire.mjs` (kizomba, semba, suave ; hauteur et roulis du semba : le rebond du style lui-même).
 

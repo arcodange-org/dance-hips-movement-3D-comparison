@@ -50,7 +50,7 @@ export async function pelvisSession(kind, { styleKey = 'kizomba', then = null, s
     for (let i = 1; i < track.length - 1; i++) {
       const v = track[i + 1].p.clone().sub(track[i - 1].p).divideScalar(2 * h);
       const a = track[i + 1].p.clone().add(track[i - 1].p).sub(track[i].p.clone().multiplyScalar(2)).divideScalar(h * h);
-      rows.push({ t: track[i].t, v: Math.hypot(v.x, v.z), vy: v.y, a: Math.hypot(a.x, a.z), ay: a.y,
+      rows.push({ t: track[i].t, y: track[i].p.y, v: Math.hypot(v.x, v.z), vy: v.y, a: Math.hypot(a.x, a.z), ay: a.y,
         w: (yaw[i + 1] - yaw[i - 1]) / (2 * h) * deg, aw: (yaw[i + 1] - 2 * yaw[i] + yaw[i - 1]) / (h * h) * deg,
         r: (roll[i + 1] - roll[i - 1]) / (2 * h) * deg, ar: (roll[i + 1] - 2 * roll[i] + roll[i - 1]) / (h * h) * deg });
     }

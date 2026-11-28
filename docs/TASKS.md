@@ -542,7 +542,14 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
   de 1 413 à 780 cm/temps² (son G part à 1,05) ; bustes au contact des plexus (R4), la lecture à 15° sous
   `?quart=buste15` ; tests des quarts sur deux temps ; spec #37, R11, R21 et R47 réécrites ; cliquets R8 et saccades
   enregistrés à nouveau.
-- [ ] Films de la version retenue, puis sortie du brouillon de #211.
+- [x] 28 nov. : le bassin à hauteur constante dans le quart en deux temps (R3, R12, R15) : niveau du pas de base tenu
+  (`holdLevel`, `QUART_HOLD`), genoux qui entrent dans le tour, son bassin au-dessus de la virgula, talon arrière sur
+  l'avant-pied ; guideur 5,7 → 1,7 cm, suiveuse 3,8 → 1,4 cm (pas de base : 1,4), 0 os croisé ; R4 8,4 → 9,0 cm
+  (suave, au « 1 ») ; l'avant sous
+  `?quart=hauteurLibre` ([spec](spec-quart-virgula.md), « Le bassin à hauteur constante »).
+- [ ] Films avant / après de la hauteur du bassin, puis sortie du brouillon de #211.
+- [ ] Question au propriétaire : garder ou enlever le petit rebond du pas de base (1,4 cm) dans le quart.
+- [ ] Le pas de base qui suit le quart monte à 85,0 cm pendant un temps (raccord, déjà là avant).
 - [ ] Question ouverte : le quart seul (sans partenaire) reste en quatre temps.
 - [ ] R8 (pas du guideur de 54 cm) à revoir avec le centre du quart entre les danseurs.
 
