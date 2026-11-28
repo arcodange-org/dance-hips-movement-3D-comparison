@@ -390,6 +390,34 @@ avant, le cliquet est enregistré à nouveau (`scripts/fixtures/ecarts-regles.js
 - Les autres lectures du quart (`?quart=quatreTemps`, `deuxTemps` et les candidats d'avant) gardent leur hauteur
   d'origine : ce sont des archives.
 
+## Sa jambe G au « 2 » : un pas en arrière (28 novembre, après les films de 92089e4)
+
+Le propriétaire a vu les films du bassin tenu : sa jambe G ne doit pas rester tendue en profitant du pivot du D. La
+suiveuse pivote, mais elle doit donner l'impression de reculer, sa jambe G articulée comme dans un pas en arrière, avec la
+base du ginga (transfert de poids).
+
+**Avant** (92089e4) : son G tournait autour de C comme une branche de compas (`bulge`, `bump`). Dans le repère de son
+bassin, il partait de 22 cm sur sa gauche et 21 cm devant, s'écartait jusqu'à 33 cm sur sa gauche, puis revenait à sa
+place (8 cm sur sa gauche) ; il ne repassait jamais sous le bassin, genou G entre 41° et 50°.
+
+**Maintenant** (`QUART_TWO.gather`) : son G est dessiné dans le repère de son bassin, par une courbe du second degré, de
+là où il part jusqu'à sa place. Il recule d'abord tout droit le long de son flanc gauche (de 21 cm devant à 4 cm derrière,
+à 16 à 22 cm sur sa gauche), loin de lui : en quinconce, son D à lui est entre ses jambes à elle. Puis il rentre sous sa
+hanche, à sa place. Le pied est tenu là où il part et là où il se pose pendant les premiers et derniers 10 % de son vol,
+car le bassin bouge pendant ce temps-là. Le genou G plie jusqu'à 59° à 61° (kizomba, semba, suave) ; il se pose sur
+l'avant-pied ; le poids passe sur lui en continu (de 0,83 à 0,11 sur son D, de 1,65 à 1,9). Le pivot de son D ne change
+pas, ni la hauteur des bassins (1,7 / 1,4 cm).
+
+Croisements rencontrés en route, tous réglés (os des jambes, GLB) :
+
+- Passer sous son bassin dès le départ amenait son G à travers son D à lui (39 croisements à 1,25, un pied touché à 1,34) :
+  d'où le recul le long de son flanc d'abord, et un départ rapide (`early`).
+- Plus fléchi, son genou G rencontrait la cuisse D du guideur à 1,1 à 1,25 dans les séances du mode jeu (semba, suave). Il
+  tourne de 17° vers sa droite, vers son D, de 1,0 à 1,8 (`herKnee`) ; tourné vers sa gauche, il la touchait encore.
+- Déjà dans 92089e4, entre deux huitièmes de temps : à 0,81, son genou D à lui touchait le tibia G de la suiveuse (séances
+  du mode jeu, semba et suave). Les genoux d'appui reviennent face au partenaire plus tôt (`kneeLead`, de 0,6 à 0,85 au
+  lieu de 0,75 à 1,0). Le test du ginga échantillonne désormais le quart tous les seizièmes de temps (`test_ginga_couple`).
+
 ## À vérifier une fois élu (tests sur le GLB réel, `scripts/test_quarts_paire.mjs`)
 
 - Contraintes de la spec #37 inchangées : fin de chaque quart égale au départ tourné d'un quart autour de C, retour au

@@ -547,7 +547,12 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
   l'avant-pied ; guideur 5,7 → 1,7 cm, suiveuse 3,8 → 1,4 cm (pas de base : 1,4), 0 os croisé ; R4 8,4 → 9,0 cm
   (suave, au « 1 ») ; l'avant sous
   `?quart=hauteurLibre` ([spec](spec-quart-virgula.md), « Le bassin à hauteur constante »).
-- [ ] Films avant / après de la hauteur du bassin, puis sortie du brouillon de #211.
+- [x] Films de 92089e4 vus (28 nov.) : le bassin tenu est le bon principe.
+- [x] Sa jambe G au « 2 » : un pas en arrière, dessiné dans le repère de son bassin (recul le long de son flanc, puis sous sa
+  hanche), genou G jusqu'à 60° ; croisements réglés, dont un d'avant entre deux huitièmes (0,81) ; le quart échantillonné
+  tous les seizièmes dans `test_ginga_couple`.
+- [ ] Films de sa jambe G, puis sortie du brouillon de #211.
+- [ ] Danser plus bas (#230) : niveaux candidats derrière `?essai=`, sur une branche à part.
 - [ ] Question au propriétaire : garder ou enlever le petit rebond du pas de base (1,4 cm) dans le quart.
 - [ ] Le pas de base qui suit le quart monte à 85,0 cm pendant un temps (raccord, déjà là avant).
 - [ ] Question ouverte : le quart seul (sans partenaire) reste en quatre temps.
