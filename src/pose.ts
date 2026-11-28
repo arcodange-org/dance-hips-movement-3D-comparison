@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { resetRig, groundDip, type RigHandle } from "./anatomy";
 import {
-  STYLES, supportOf, umDoisOf, travelOffset, travelAllowed, corridinhoPath, reversePath, quartTurnStep,
+  STYLES, supportOf, umDoisOf, umDoisSway, travelOffset, travelAllowed, corridinhoPath, reversePath, quartTurnStep,
   idaEVoltaStep, idaContra, sortieEnvelope, sortieActive, lockUpperTrunk,
   applyDanceFrame, applyFollowerFrame, swingLift, type MovementKey,
 } from "./styles";
@@ -76,8 +76,8 @@ export interface PoseOptions {
   contraposition: number;
   /** #69 guide mode: offset (own frame, m) added to the figure's pelvis root, e.g. the residual of a
    * transition being inertialized; `y` is added to the pelvis height found by the leg reach. The feet
-   * keep their targets (the leg IK absorbs it). */
-  rootOffset: { x: number; z: number; y?: number } | null;
+   * keep their targets (the leg IK absorbs it). #219: `yaw` (rad) is added to the figure's own yaw (`rootYaw`). */
+  rootOffset: { x: number; z: number; y?: number; yaw?: number } | null;
   /** #69 guide mode: residual of the pelvis's own pose (position m, Euler rad) at a boundary being
    * inertialized; added after the figure's bounds and before the leg IK. */
   pelvisOffset: { position: [number, number, number]; rotation: [number, number, number] } | null;
@@ -243,10 +243,10 @@ export const ROLLED_WALK = { flight: 0.75, bear: 0.75, bearBack: 1 };
  * other. 0.007 with nearly straight legs; with the minimum flexion of R43 the far leg reaches less and binds sooner,
  * and the pelvis dipped as the stepping foot landed (6.8 m/s² for the kizomba): it now lowers over the whole step. */
 const UM_DOIS_SOFT = 0.025;
-function umDoisFeet(clock: number, ecart: number, m: PoseModel): Record<Side, FootPlan> {
+function umDoisFeet(clock: number, ecart: number, m: PoseModel, body?: (clock: number) => number): Record<Side, FootPlan> {
   const feet = {} as Record<Side, FootPlan>;
   for (const s of SIDES) {
-    const foot = umDoisFoot(s, clock), rest = m.legs[s].rest;
+    const foot = umDoisFoot(s, clock, body), rest = m.legs[s].rest;
     feet[s] = { x: rest.x + ecart * foot.place, z: rest.z, yaw: 0, lift: foot.lift, pitch: foot.pitch, pivot: foot.pitch > 0 ? "ball" : null, bear: 1 };
   }
   return feet;
@@ -333,6 +333,20 @@ function soleHeight(points: THREE.Vector3[], q: THREE.Quaternion): number {
   for (const p of points) min = Math.min(min, v.copy(p).applyQuaternion(q).y);
   return Number.isFinite(min) ? -min : 0;
 }
+
+/** #221 (R34): a cap reached softly: unchanged up to `SOFT_CAP_KNEE` of the cap, then bending towards the cap without
+ * ever reaching it (slope and curvature continuous). Held flat at the cap, the pelvis stopped turning there at once and
+ * started again at once (measured in the game mode: 656° per beat² on the follower's roll in the quarter turn, 506 in
+ * the ida e volta). Where it is measured: those two figures (the walks share the ida's pose bounds, the pair corridinho
+ * is the quarter turn); the other figures
+ * keep the flat cap their clearances and recorded poses were calibrated with. */
+export const SOFT_CAP_KNEE = 0.6;
+export const softCap = (value: number, cap: number) => {
+  const knee = SOFT_CAP_KNEE * cap, room = cap - knee;
+  return value <= knee || room <= 0 ? Math.min(value, cap) : knee + room * Math.tanh((value - knee) / room);
+};
+/** #221: the largest of three magnitudes, smoothly (an 8-norm: where two are close it stays above both). */
+const softMax3 = (x: number, y: number, z: number) => (x ** 8 + y ** 8 + z ** 8) ** 0.125;
 
 /** Markers remain JSX children of pelvis but follow the animated knee frame. */
 export function updateKneeMarkers(r: RigHandle): void {
@@ -759,8 +773,11 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   if (figure) {
     // The on-the-spot isolations need a smaller envelope while feet follow a fixed
     // close-couple path. Preserve their proportions, with a geometric clearance cap.
-    const rotation = r.pelvis.rotation;
-    const scale = Math.min(1, ((figure as { rotationCap?: number }).rotationCap ?? 0.12) / Math.max(1e-12, Math.abs(rotation.x), Math.abs(rotation.y), Math.abs(rotation.z)));
+    const rotation = r.pelvis.rotation, cap = (figure as { rotationCap?: number }).rotationCap ?? 0.12;
+    // #221: reached softly in the pair quarter turn and the ida e volta (`softCap`).
+    const soft = (o.movement === "quarts" && o.quartsPaire) || (o.movement === "corridinho" && o.placePaire) || (o.movement === "ida" && o.idaPaire), largest = softMax3(rotation.x, rotation.y, rotation.z);
+    const scale = soft ? (largest > 1e-12 ? softCap(largest, cap) / largest : 1)
+      : Math.min(1, cap / Math.max(1e-12, Math.abs(rotation.x), Math.abs(rotation.y), Math.abs(rotation.z)));
     rotation.set(rotation.x * scale, rotation.y * scale, rotation.z * scale);
     // Coupled pelvises (owner request, 19 Nov.): while the couple starts in contact, the follower's
     // pelvis follows the leader's instead of dancing on its own: the follower's hips seek the
@@ -789,12 +806,15 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   }
   // The close-couple figure limits extra bounce/flexion; generic deep pulses can put
   // two opposing knees through one another. Leg reach still determines pelvis height.
-  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, r.root.position.y * 0.25) : r.root.position.y;
+  const styleRootY = r.root.position.y;
+  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, styleRootY * 0.25) : styleRootY;
   const desiredKnee = { L: r.kneeL.rotation.x, R: r.kneeR.rotation.x };
   const ownPosture = STYLES[o.styleKey].posture, otherPosture = blend ? STYLES[blend.key].posture : ownPosture, bw = blend?.weight ?? 0;
   // #206: an exercise stands upright on soft knees, whatever the style.
   const posture = iso ? { lean: 0, knee: ISOLATION_KNEE } : { lean: ownPosture.lean + (otherPosture.lean - ownPosture.lean) * bw, knee: ownPosture.knee + (otherPosture.knee - ownPosture.knee) * bw };
-  const feet = figure?.feet ?? (umDois ? umDoisFeet(clockBeat, umDois.ecart, model) : plannedFeet(beat, o, model));
+  // #209: where the body is across (travel and the hip's sway, in shares of `ecart`), for a foot that follows it.
+  const umDoisBody = umDois ? (c: number) => umDoisCarry(c) + umDoisSway(o.styleKey, shift ? c - shift + 24 : c, o.amp) / umDois.ecart : undefined;
+  const feet = figure?.feet ?? (umDois ? umDoisFeet(clockBeat, umDois.ecart, model, umDoisBody) : plannedFeet(beat, o, model));
   if (figure) {
     // The coupled follower mirrors it like her pelvis: the couple sways together in the world.
     const coupledSway = o.follower ? 1 - 2 * figure.coupling : 1;
@@ -809,6 +829,7 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     if (o.rootOffset) { r.root.position.x += o.rootOffset.x; r.root.position.z += o.rootOffset.z; }
     const rootYaw = (figure as { rootYaw?: number }).rootYaw;
     if (rootYaw !== undefined) r.root.rotation.y = rootYaw;
+    if (o.rootOffset?.yaw) r.root.rotation.y += o.rootOffset.yaw;
     // #51: the pelvises seek each other: each closes half the gap beyond the plexus distance (the leg
     // reach projection below keeps the pelvis above its feet).
     if (partnerRoot && PLEXUS.pelvisPull > 0) {
@@ -834,7 +855,10 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   // #51: with plexus contact the chest turns towards the partner (contraposition share) instead of
   // the figure's own chest yaw; the lean towards the partner is applied once the frame is set.
   const facing = partnerRoot ? Math.atan2(partnerRoot.x - r.root.position.x, partnerRoot.z - r.root.position.z) : 0;
-  if (figure && partnerRoot) r.chest.rotation.y += o.contraposition * Math.max(-PLEXUS.facing, Math.min(PLEXUS.facing, angleDelta(r.root.rotation.y, facing)));
+  // #211 (prototype): a figure may turn the chest itself, over the root (`chestOwn`), the contraposition share included.
+  const chestOwn = (figure as { chestOwn?: number } | null)?.chestOwn;
+  if (figure && chestOwn !== undefined) r.chest.rotation.y += o.contraposition * chestOwn;
+  else if (figure && partnerRoot) r.chest.rotation.y += o.contraposition * Math.max(-PLEXUS.facing, Math.min(PLEXUS.facing, angleDelta(r.root.rotation.y, facing)));
   else if (figure) r.chest.rotation.y += figure.chestYaw;
   if (o.quarts && !figure) {
     const qs = quartTurnStep(beat, o.reverse);
@@ -974,7 +998,20 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
       r.pelvis.rotation.z += Math.asin(sin) * kneeLed.share;
     }
     height = Math.min(height, isoLevel);
-    r.root.position.y = height + Math.min(0, styleY) + bounce + (o.rootOffset?.y ?? 0);
+    // #211 (R3, R12, R15; owner, 28 Nov. 2026: the pelvis stays at the same height, the hips move and the bent legs
+    // seek the floor): a figure may hold the pelvis at the level of the basic step (`holdLevel`): both feet as if under
+    // the hips at the figure's flexion, lowered as the basic step lowers it (the style, floored at `dip`). The legs' reach
+    // from where the feet are only lowers it, through a smooth minimum (`soft`, m): the knees bend instead of the pelvis
+    // rising when the feet come together. The bounce comes on top, the same for both dancers.
+    const hold = (figure as { holdLevel?: { dip: number; soft: number } } | null)?.holdLevel;
+    if (hold) {
+      let under = Infinity;
+      for (const { s, hipOffset, reach2 } of bounds)
+        under = Math.min(under, soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y);
+      const level = under + Math.min(0, Math.max(hold.dip, styleRootY * 0.25)), lowest = Math.min(level, height);
+      height = lowest - hold.soft * Math.log(Math.exp(-(level - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
+    }
+    r.root.position.y = height + (hold ? 0 : Math.min(0, styleY)) + bounce + (o.rootOffset?.y ?? 0);
     r.root.updateWorldMatrix(true, true);
     const skeleton = r["Skeleton"] as THREE.Object3D;
     const outerQ = r.root.parent!.getWorldQuaternion(new THREE.Quaternion());

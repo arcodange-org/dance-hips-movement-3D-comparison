@@ -19,7 +19,7 @@ Ces consignes remplacent les anciennes procédures « ff-push sur `main` » des 
 Modules des figures en paire : [sortie garçon](docs/spec-sortie-garcon.md) (`src/sortieGarcon.ts`,
 `scripts/test_sortie_garcon.mjs`), [sortie fille](docs/spec-sortie-fille.md) (`src/sortieFille.ts`,
 `scripts/test_sortie_fille.mjs`), [quarts de tour en paire](docs/spec-quarts-paire.md) (`src/quartsPaire.ts`,
-`scripts/test_quarts_paire.mjs`), [ida e volta en paire](docs/spec-ida-paire.md) (`src/idaPaire.ts`,
+`scripts/test_quarts_paire.mjs` ; virgula d'un pied, rotation entre les deux pas : #208, R47, [spec](docs/spec-quart-virgula.md), `QUART_ELECTED` ; en deux temps depuis le 28 novembre, #211 : `QUART_TWO`, `quartBeats`, `?quart=quatreTemps` pour l'ancien ; bassin tenu au niveau du pas de base, `holdLevel` d'`applyPose`, `QUART_HOLD`, `?quart=hauteurLibre` pour l'avant), [ida e volta en paire](docs/spec-ida-paire.md) (`src/idaPaire.ts`,
 `scripts/test_ida_paire.mjs`), [marche en paire et flèches du mode jeu](docs/spec-jeu-fleches.md)
 (`src/marchePaire.ts`, `scripts/test_marche_paire.mjs`), [enchaînement sortie fille → sortie garçon](docs/spec-enchainements.md)
 (`src/enchainement.ts`, `scripts/test_enchainement.mjs`), [ida inséré dans les sorties](docs/spec-insertion-ida.md)
@@ -74,12 +74,17 @@ votes) ; en couple et en déplacement, l'ancien modèle ; le traceur mesure auss
 se danse sur un temps par appui (#195, R40 : `KOMPA_BEATS`, `kompaBeat` ; `?kompa=deuxTemps` : le pas tel que voté).
 Pas de base « 1 2 » de la kizomba et du semba seuls (#196, R42, [spec](docs/spec-pas-de-base-1-2.md)), élu le 24 novembre : `UM_DOIS_ELECTED`
 (`src/umDois.ts` pur, `applySit` et `UM_DOIS` dans `src/styles.ts`, `scripts/test_um_dois.mjs`) ; l'ancien pas est la figure « Sur place » (`surPlace`).
+La hanche porte le pas de côté (#209, R45, [spec](docs/spec-un-deux-geste.md)), élu le 25 novembre : la hanche d'abord (`UM_DOIS_GESTURE_ELECTED`, `?geste=` pour les autres lectures) ;
+relevé des figures où le pied part avant le bassin : `scripts/sonde_geste_hanche.mjs`.
 Suave seul, sur place : deux temps par côté, sans rebond (#200, R44, [spec](docs/spec-suave-deux-temps.md), `SUAVE_SLOW`) ; en couple, l'ancien modèle.
 Jamais de jambe tendue (#203, R43, [spec](docs/spec-flexion-minimale.md)) : 30° de flexion au moins (`KNEE_FLOOR_ELECTED`, élu le 24 novembre) ;
 le couple se tient plus loin (`COUPLE_DZ`, `KNEE_ROOM`, `src/placement.ts`) ; croisements d'os en couple : `scripts/sonde_croisements_couple.mjs` (hors `npm test`, `REGLAGE` pour essayer un réglage).
 Transfert de poids continu (#167, R34 : ni saccade, ni téléportation, ni relais soudain) : [spec](docs/spec-transfert-continu.md) ;
 `scripts/test_saccades.mjs` mesure, dans des séances du mode jeu, les à-coups du bassin de chaque figure et le passage d'un côté
 à l'autre ; l'état est enregistré (`scripts/fixtures/saccades.json`, cliquet ; `WRITE=1` après un changement voulu).
+Le bassin garde sa vitesse (#219, #221) : [spec](docs/spec-bassin-continu.md) ; aux jonctions le résidu part avec sa vitesse
+(`inertialize`, `junctionSpeed`, `pelvisResidual`) ; dans le quart de tour et l'ida e volta le plafond de rotation est atteint en
+douceur (`softCap`) ; `scripts/test_bassin_continu.mjs`, mesure partagée `scripts/bassin_mesure.mjs`.
 Exercices d'isolation (#206, lot L441 de ReCoDanse) : [spec](docs/spec-isolations.md) ; `?isolation=<exercice>` (cou, poitrine,
 bassin), danseur seul pieds posés, seule la partie nommée bouge, en boucle (`src/isolations.ts` pur, option `isolation` de
 `applyPose`, `scripts/test_isolations.mjs`, `docs/features/isolations.feature`, films `scripts/capture_isolation_gif.mjs`) ; trois vitesses
