@@ -17,6 +17,8 @@
  * le huit qui alterne glisse et tourne, une mesure chacun) devenus le comportement ; leurs interrupteurs retirés.
  * Posture du couple (#230, #231) : le couple 6 cm plus bas choisi le 28 novembre 2026 (`PAIR_LOWER` dans src/placement.ts) ;
  * `plusBas4`, `plusBas6`, `plusBas8` retirés ; les talons de la suiveuse (`talons5|7|9`, `talonsMontent`) abandonnés.
+ * Pointes et talons (#216) : votes du 25 novembre 2026 (talons à mi-hauteur ; l'exercice des talons aux trois vitesses)
+ * devenus le comportement ; `talonsBas` et `talonsTenue` retirés.
  */
 export const ESSAIS = {
   /** Témoin : ne change rien. Sert à filmer le comportement actuel image par image hors du mode paire. */
