@@ -40,6 +40,12 @@ Ces points sont décidés par le propriétaire ; il ne reste rien à élire (le 
 - **Le couple 6 cm plus bas** (`PAIR_LOWER` de `src/placement.ts`), dans toutes ses figures, le pas de base compris :
   les genoux plus fléchis sous le même plancher (R43). Dans les films des niveaux, le bassin à 78,7 cm au lieu de 84,1 à
   84,3, les genoux à 55–57° au lieu de 35–38°.
+- **Le couple plus écarté** : chaque danseur se tient 5 cm plus loin (`COUPLE_DZ` 0,29 m au lieu de 0,24,
+  `src/placement.ts`), comme pour le plancher des genoux (#203). Les genoux plus fléchis avancent d'environ 7 cm : au
+  « 2 » de la sortie garçon, les deux genoux D se dépassaient (17 cm l'un de l'autre, R9 en demande moins de 12). Écartés,
+  ils reviennent côte à côte : semelles D à 3,0 cm, genoux D à 11,4 cm, bassin du guideur 6,1 cm derrière son D, aucun
+  croisement d'os. Les pas gardent leur longueur ; allonger ceux de la suiveuse aurait cassé R8 et R22, reculer
+  davantage le bassin du guideur ne rapprochait les genoux que de 2 cm.
 
 ## Le niveau, élu le 28 novembre (#230)
 

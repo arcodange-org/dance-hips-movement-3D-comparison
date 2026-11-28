@@ -573,7 +573,9 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
   `talons9`, et `talonsMontent` pour l'autre lecture) derrière `?essai=`, filmés.
 - [x] Vote du 28 nov. : le couple 6 cm plus bas (`PAIR_LOWER`), par défaut ; les talons de la suiveuse abandonnés ;
   interrupteurs retirés.
-- [ ] Croisements d'os et R4, R9, R33 mesurés au nouveau niveau.
+- [x] R9 au nouveau niveau : les genoux D se dépassaient au « 2 » de la sortie garçon (17 cm) ; chaque danseur 5 cm
+  plus loin (`COUPLE_DZ` 0,29) : 11,4 cm.
+- [ ] Croisements d'os (`sonde_croisements_couple`) et R4, R33 mesurés au nouveau niveau.
 - [ ] Film de la version par défaut (avant/après, vue libre et vue du guideur) avant la fusion.
 - [ ] Le danseur seul : ses pieds et son niveau (question ouverte au propriétaire).
 - [ ] Les sorties tenues au niveau du pas de base (avec #228).
