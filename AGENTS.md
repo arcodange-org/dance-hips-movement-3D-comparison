@@ -19,7 +19,7 @@ Ces consignes remplacent les anciennes procédures « ff-push sur `main` » des 
 Modules des figures en paire : [sortie garçon](docs/spec-sortie-garcon.md) (`src/sortieGarcon.ts`,
 `scripts/test_sortie_garcon.mjs`), [sortie fille](docs/spec-sortie-fille.md) (`src/sortieFille.ts`,
 `scripts/test_sortie_fille.mjs`), [quarts de tour en paire](docs/spec-quarts-paire.md) (`src/quartsPaire.ts`,
-`scripts/test_quarts_paire.mjs`), [ida e volta en paire](docs/spec-ida-paire.md) (`src/idaPaire.ts`,
+`scripts/test_quarts_paire.mjs` ; virgula d'un pied, rotation entre les deux pas : #208, R47, [spec](docs/spec-quart-virgula.md), `QUART_ELECTED` ; en deux temps depuis le 28 novembre, #211 : `QUART_TWO`, `quartBeats`, `?quart=quatreTemps` pour l'ancien ; bassin tenu au niveau du pas de base, `holdLevel` d'`applyPose`, `QUART_HOLD`, `?quart=hauteurLibre` pour l'avant), [ida e volta en paire](docs/spec-ida-paire.md) (`src/idaPaire.ts`,
 `scripts/test_ida_paire.mjs`), [marche en paire et flèches du mode jeu](docs/spec-jeu-fleches.md)
 (`src/marchePaire.ts`, `scripts/test_marche_paire.mjs`), [enchaînement sortie fille → sortie garçon](docs/spec-enchainements.md)
 (`src/enchainement.ts`, `scripts/test_enchainement.mjs`), [ida inséré dans les sorties](docs/spec-insertion-ida.md)
@@ -81,6 +81,9 @@ Transfert de poids continu (#167, R34 : ni saccade, ni téléportation, ni relai
 Au-dessus du nombril le buste reste stable (#223, R46) : [spec](docs/spec-isolation-buste.md) ; la taille absorbe le bassin
 (`isolateWaist`, `src/pose.ts`), vagues des styles arrêtées (`TRUNK`, `wave`, `src/styles.ts`) ; `?buste=elu` (et `BUSTE=elu` des mesures) : le tronc
 d'avant, tel que voté pour le kompa et le « 1 2 » ; `scripts/test_isolation_buste.mjs`.
+Le bassin garde sa vitesse (#219, #221) : [spec](docs/spec-bassin-continu.md) ; aux jonctions le résidu part avec sa vitesse
+(`inertialize`, `junctionSpeed`, `pelvisResidual`) ; dans le quart de tour et l'ida e volta le plafond de rotation est atteint en
+douceur (`softCap`) ; `scripts/test_bassin_continu.mjs`, mesure partagée `scripts/bassin_mesure.mjs`.
 Exercices d'isolation (#206, lot L441 de ReCoDanse) : [spec](docs/spec-isolations.md) ; `?isolation=<exercice>` (cou, poitrine,
 bassin), danseur seul pieds posés, seule la partie nommée bouge, en boucle (`src/isolations.ts` pur, option `isolation` de
 `applyPose`, `scripts/test_isolations.mjs`, `docs/features/isolations.feature`, films `scripts/capture_isolation_gif.mjs`) ; trois vitesses
