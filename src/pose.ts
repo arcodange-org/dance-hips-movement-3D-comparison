@@ -23,7 +23,7 @@ import { gaitStep, GAIT } from "./gait";
 import { isolationAt, isolationBeats, ISOLATION_KNEE, NECK_PIVOT, type IsolationId, type IsolationPose, type IsolationSettings } from "./isolations";
 import { TORSO_JOINTS } from "./rigJoints";
 import { umDoisFoot, umDoisCarry } from "./umDois";
-import { niveauCouple, talonsSuiveuse } from "./essais";
+import { niveauCouple, talonsMontent, talonsSuiveuse } from "./essais";
 
 export type Side = "L" | "R";
 const SIDES: Side[] = ["L", "R"];
@@ -897,7 +897,10 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   const bearingY = {} as Record<Side, number>;
   // #231 (owner, 28 Nov. 2026): in pair the leader keeps his feet flat in every figure; the follower dances on the balls
   // of her feet, heels up by `talonsSuiveuse` (src/essais.ts, to elect), her knees bending for it: her pelvis keeps its level.
-  const heels = figure && o.follower ? talonsSuiveuse() : 0;
+  // The other reading (`talonsMontent`): the heels make her taller, her pelvis rises with them and her knees bend as his.
+  const heels = figure && o.follower ? talonsSuiveuse() : 0, taller = heels > 0 && talonsMontent();
+  // Orientation of each foot the held level stands on (`holdLevel`): flat, or on her heels when they make her taller.
+  const standing = {} as Record<Side, THREE.Quaternion>;
   for (const s of SIDES) {
     // #73: outside the figures, the feet of a rolled walk carry a pitch from `plannedFeet` and roll like
     // figure feet; feet without a pitch (on the spot, solo ida, historical sorties) keep the style's rock.
@@ -929,10 +932,11 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     if (!figure && feet[s].pitch !== undefined) {
       const flatY = soleHeight(model.legs[s].sole, flat);
       bearingY[s] = flatY + ((feet[s] as FootPlan).bear ?? 0) * (soleHeight(model.legs[s].sole, q) - flatY);
-    } else bearingY[s] = model.targets[s].y - (onBalls > 0
+    } else bearingY[s] = model.targets[s].y - (onBalls > 0 && !taller
       // #231: the heels the follower stands on do not lift her pelvis: only the figure's own roll of the foot may.
       ? soleHeight(model.legs[s].sole, flat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(rollAxis, onBalls))) - soleHeight(model.legs[s].sole, flat)
       : 0);
+    standing[s] = taller ? flat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(rollAxis, onBalls)) : flat;
   }
   if (activeIK) {
     r.root.position.y = 0;
@@ -1024,7 +1028,7 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
       // #230: the middle of the two hips, so that the pelvis's roll stays in the hips (the lower of the two lowered it).
       let under = 0;
       for (const { s, hipOffset, reach2 } of bounds)
-        under += (soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y) / bounds.length;
+        under += (soleHeight(model.legs[s].sole, standing[s]) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y) / bounds.length;
       const held = under + Math.min(0, Math.max(hold.dip, level)) + niveauCouple(), lowest = Math.min(held, height);
       height = lowest - hold.soft * Math.log(Math.exp(-(held - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
     }

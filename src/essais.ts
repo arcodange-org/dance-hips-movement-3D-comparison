@@ -30,6 +30,8 @@ export const ESSAIS = {
   talons5: "suiveuse sur l'avant-pied, talons à 5 cm",
   talons7: "suiveuse sur l'avant-pied, talons à 7 cm",
   talons9: "suiveuse sur l'avant-pied, talons à 9 cm",
+  /** #231, autre lecture, avec `talons5|7|9` : les talons la grandissent, son bassin monte avec eux, ses genoux pliés comme ceux du guideur. */
+  talonsMontent: "talons : son bassin monte avec eux, genoux pliés comme ceux du guideur",
 } as const;
 export type Essai = keyof typeof ESSAIS;
 
@@ -47,3 +49,5 @@ export const essaiEnCours = (): boolean => actifs.size > 0;
 export const niveauCouple = (): number => (essai("plusBas8") ? -0.08 : essai("plusBas6") ? -0.06 : essai("plusBas4") ? -0.04 : 0);
 /** #231 : hauteur des talons de la suiveuse en couple (m), selon le candidat demandé (0 sans `?essai=`). */
 export const talonsSuiveuse = (): number => (essai("talons9") ? 0.09 : essai("talons7") ? 0.07 : essai("talons5") ? 0.05 : 0);
+/** #231 : avec des talons, son bassin monte avec eux au lieu que ses genoux compensent (autre lecture, à élire). */
+export const talonsMontent = (): boolean => essai("talonsMontent");

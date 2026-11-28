@@ -77,6 +77,18 @@ son bassin dans le quart de tour (kizomba ; le guideur : 3,0 cm sans niveau plus
 
 Les talons se filment donc avec `plusBas6` ou `plusBas8`.
 
+**Deux lectures des talons, à filmer côte à côte.** La demande porte sur l'avant-pied en permanence ; la hauteur constante
+porte sur le temps (pas de montée-descente), pas sur l'égalité des deux bassins.
+
+- Par défaut avec `talons5|7|9` : ses genoux compensent, son bassin reste au niveau de celui du guideur. Ses genoux
+  plient beaucoup plus (sur `plusBas6`, quart de tour : 60 à 77° avec `talons7`, au lieu de 52 à 62°).
+- `talonsMontent` (avec `talons5|7|9`) : en talons elle est plus grande. Son bassin monte de ce que donne la portée de la
+  jambe (5, 7 ou 9 cm environ), toujours constant dans le temps ; ses genoux suivent le niveau choisi, comme ceux du
+  guideur (sur `plusBas6`, quart : 37 à 60° avec `talons7`). Sur `plusBas6`, son bassin à 85,8–86,1 cm avec `talons7`,
+  87,5–87,9 avec `talons9`, celui du guideur à 78,7–79,0. Comme l'autre lecture, il faut le niveau plus bas pour que le
+  quart reste plat (sans lui : 3,9 à 4,8 cm). À vérifier avec cet écart entre les bassins : le contact des plexus (R4)
+  et le cadre des bras.
+
 ## Mesures et gardes
 
 - Hauteur du bassin, du buste et de la tête (pas de base, quart) : écart proche de zéro, sans rebond.

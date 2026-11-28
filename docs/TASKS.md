@@ -571,6 +571,8 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [x] Le guideur pieds à plat dans toutes les figures (0,1° au plus sur le GLB).
 - [x] Candidats du niveau (`plusBas4`, `plusBas6`, `plusBas8`) et des talons de la suiveuse (`talons5`, `talons7`,
   `talons9`) derrière `?essai=`.
+- [x] Autre lecture des talons : `talonsMontent` (son bassin monte avec eux, ses genoux comme ceux du guideur).
+- [ ] Avec `talonsMontent` : plexus (R4) et cadre des bras, les bassins à des hauteurs différentes.
 - [ ] Films des candidats (pas de base, quart de tour, marche) et vote.
 - [ ] Après le vote : candidats élus par défaut, croisements d'os et R4, R9, R33 mesurés avec eux.
 - [ ] Le danseur seul : ses pieds et son niveau (question ouverte au propriétaire).
