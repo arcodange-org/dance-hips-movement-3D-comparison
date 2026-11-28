@@ -551,14 +551,15 @@ const steps = [
     for (const { kind, phases } of c.ginga) if (!(phases[phases.length - 1] - phases[0] >= 0.9)) throw new Error(`${kind} : ${phases[0]} → ${phases[phases.length - 1]}`);
   }],
   [/^on lit les réglages du ginga du mode jeu$/, (c) => { c.reglages = mod.guidage.GUIDE_GINGA; c.defaut = mod.guidage.GUIDE_GINGA_DEFAULT; }],
-  [/^le réglage par défaut balance les hanches et fait rebondir le bassin$/, (c) => {
+  [/^le réglage par défaut balance les hanches sans faire rebondir le bassin$/, (c) => {
     const g = c.reglages[c.defaut];
-    if (!(g && g.sway > 0 && g.bounce > 0 && g.bounce <= 0.02)) throw new Error(JSON.stringify(g));
+    if (!(g && g.sway > 0 && g.bounce === 0)) throw new Error(JSON.stringify(g));
   }],
   [/^les réglages vont du plus discret au plus ample, et "sans" l'éteint$/, (c) => {
     const { sans, discret, marque, ample } = c.reglages;
     if (sans !== null) throw new Error("sans n'éteint pas le ginga");
-    if (!(discret.sway < marque.sway && marque.sway < ample.sway && discret.bounce < marque.bounce && marque.bounce < ample.bounce)) throw new Error("réglages non ordonnés");
+    // #230: no bounce in any setting (the owner, 28 Nov. 2026).
+    if (!(discret.sway < marque.sway && marque.sway < ample.sway && [discret, marque, ample].every(g => g.bounce === 0))) throw new Error("réglages non ordonnés");
   }],
   // #144: a touch before any step that goes forward or backward (docs/spec-ida-partout.md).
   [/^on échantillonne chaque aller-retour proposé par le mode jeu$/, (c) => {

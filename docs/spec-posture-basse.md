@@ -23,12 +23,19 @@ pas ici : il n'a pas de rôle, et la question de ses pieds est posée au propri�
 
 Ces points sont décidés par le propriétaire ; il ne reste rien à élire.
 
-- **Sans rebond.** En couple, la hauteur du bassin ne suit plus le rythme du style ni le rebond du ginga : le pas de base
-  est plat, et le quart de tour, qui tient son bassin au niveau du pas de base (#211), l'est aussi. Le balancement du
-  ginga (de côté, dans les hanches) reste. Les autres figures gardent pour l'instant la variation que leur imposent leurs
-  grands pas (la sortie garçon de la suiveuse : 15 cm au « 3 », à reprendre avec #228) ; elles perdent le rebond.
+- **Sans rebond.** En couple, la hauteur du bassin ne suit plus le rythme du style ni le rebond du ginga (`bounce` à 0
+  dans `GUIDE_GINGA` et `GUIDE_EIGHT`). Le balancement du ginga (de côté, dans les hanches) reste.
+- **Le bassin tenu au niveau du pas de base** (`holdLevel` de `applyPose`, réglage commun `PAIR_HOLD` de
+  `src/placement.ts`) : le pas de base, la marche (avance, recule, double), l'ida e volta et le quart de tour (#211). Le
+  niveau est celui du style, la portée des jambes ne l'abaissant que là où le pied est trop loin. Les sorties gardent pour
+  l'instant la variation que leur imposent leurs grands pas (la sortie garçon de la suiveuse : 15 cm au « 3 », à reprendre
+  avec #228).
 - **Le guideur pieds à plat**, dans toutes les figures : plus de talon levé ni de pied qui roule (la marche, les sorties,
-  l'ida e volta, la virgula). Le quart de tour l'est depuis 667a84b.
+  l'ida e volta, la virgula). Mesuré sur le GLB : 0,1° au plus dans les douze figures du mode jeu (avant : jusqu'à 20°
+  dans la sortie fille).
+
+Sans candidat, la portée des jambes laisse encore le bassin descendre de 1 à 1,3 cm dans la marche arrière et de 0,7 cm
+dans l'ida e volta ; avec `plusBas4`, 1 mm au plus : c'est la réserve que donne le niveau plus bas.
 
 ## Les candidats à élire (`?essai=`, rien ne change sans le paramètre)
 
@@ -50,8 +57,25 @@ R9 (pieds D dans la sortie garçon), R33 (buste au-dessus des genoux).
 ### La hauteur des talons de la suiveuse (#231)
 
 Ses deux pieds sur l'avant-pied, talons levés, dans le pas de base et dans toutes les figures, sur le pied d'appui comme
-sur le pied libre. Candidats : deux ou trois inclinaisons du pied (à chiffrer sur le pied du GLB). Avec la hauteur tenue,
-ce sont ses genoux qui compensent : son bassin reste au niveau de celui du guideur.
+sur le pied libre ; le déroulé propre d'une figure (talon qui se lève davantage pour pousser) s'y ajoute. Avec la hauteur
+tenue, ce sont ses genoux qui compensent : son bassin reste au niveau de celui du guideur (`talonsSuiveuse`,
+`src/essais.ts` ; dans `applyPose`, la cheville montée par le talon ne soulève pas le bassin).
+
+Candidats : `talons5`, `talons7`, `talons9` : talons levés de 5, 7 ou 9 cm, soit le pied incliné de 19°, 28° ou 37° sur
+le GLB (15 cm du talon à la plante). Au pas de base, son bassin reste à 1, 2 et 4 mm de celui du guideur.
+
+Les deux familles se combinent : `?essai=plusBas6,talons7`. Elles dépendent l'une de l'autre : sur l'avant-pied, ses
+chevilles avancent (le pied tourne autour de la plante), et sur un grand pas ses jambes manquent de réserve. Hauteur de
+son bassin dans le quart de tour (kizomba ; le guideur : 3,0 cm sans niveau plus bas, 4 mm avec) :
+
+| | sans niveau plus bas | `plusBas4` | `plusBas6` | `plusBas8` |
+|---|---|---|---|---|
+| à plat | 1,2 cm | 4 mm | 4 mm | 4 mm |
+| `talons5` | 3,9 cm | 9 mm | 4 mm | 4 mm |
+| `talons7` | 4,3 cm | 1,2 cm | 4 mm | 4 mm |
+| `talons9` | 4,8 cm | 1,6 cm | 4 mm | 4 mm |
+
+Les talons se filment donc avec `plusBas6` ou `plusBas8`.
 
 ## Mesures et gardes
 

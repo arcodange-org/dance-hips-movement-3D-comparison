@@ -7,7 +7,7 @@
  * GLB coordinates: left +x, forward +z, in the dancer's own outer frame (as src/idaPaire.ts). */
 import { gaitStep } from "./gait";
 import { idaNeutral, IDA_PAIR, IDA_PAIR_DZ, IDA_PAIR_SYNC } from "./idaPaire";
-import { placementOffset, type CouplePlacement, type PlacementOffset } from "./placement";
+import { placementOffset, PAIR_HOLD, type CouplePlacement, type PlacementOffset } from "./placement";
 import type { FigureFoot, FigureFootPose, FootPoint } from "./sortieGarcon";
 
 export type MarcheKind = "avance" | "recule" | "double";
@@ -112,5 +112,7 @@ export function sampleMarchePaire(beat: number, follower: boolean, rest: Record<
   return { beat: b, action, moving, feet, root, rootYaw: 0, chestYaw: 0,
     loadR, loadL: 1 - loadR, support: (loadR >= 0.5 ? "R" : "L") as FigureFoot, transfer: null,
     coupling: IDA_PAIR.coupling * Math.min(1, Math.hypot(o.x, o.z) / 0.05),
-    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway };
+    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway,
+    // #230: the pelvis keeps the height of the basic step.
+    holdLevel: PAIR_HOLD };
 }

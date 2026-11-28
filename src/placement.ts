@@ -73,3 +73,9 @@ export function endCoupling(beat: number, offset: PlacementOffset): number {
   const t = Math.max(0, Math.min(1, (beat - 3) / 0.8));
   return closeness * t * t * (3 - 2 * t);
 }
+
+/** #211, #230 (owner, 28 Nov. 2026: the pelvis keeps its height, no bounce): a pair figure that holds the pelvis at the
+ * level of the basic step (`holdLevel`, src/pose.ts): the style's level floored at `dip` (m), the legs' reach from where
+ * the feet stand lowering it through a smooth minimum of `soft` (m). The basic step, the walks, the ida e volta and the
+ * quarter turn hold it; the sorties do not yet (#228). */
+export const PAIR_HOLD = { dip: -0.03, soft: 0.01 };

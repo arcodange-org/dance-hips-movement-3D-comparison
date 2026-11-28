@@ -23,6 +23,7 @@ import { gaitStep, GAIT } from "./gait";
 import { isolationAt, isolationBeats, ISOLATION_KNEE, NECK_PIVOT, type IsolationId, type IsolationPose, type IsolationSettings } from "./isolations";
 import { TORSO_JOINTS } from "./rigJoints";
 import { umDoisFoot, umDoisCarry } from "./umDois";
+import { niveauCouple, talonsSuiveuse } from "./essais";
 
 export type Side = "L" | "R";
 const SIDES: Side[] = ["L", "R"];
@@ -472,6 +473,11 @@ export const onBeatShift = (o: { movement: MovementKey; sortie?: boolean; embrac
  * weight at once (the chain's bridge, an eighth of a beat). The figure and its changed form then share
  * the same phase up to the junction. Tabulated once per figure (`key`). */
 const GINGA_STEP = 1 / 64, GINGA_BEATS = 12, GINGA_SETTLED = 0.03;
+/** #230: the level (m) each style gives the pelvis in the pair figures: the mean of its vertical rhythm there (a quarter of
+ * its own, measured at amplitude 1); the rhythm itself is gone (owner, 28 Nov. 2026: no bounce). */
+export const PAIR_STYLE_LEVEL: Record<string, number> = { kizomba: -0.005, semba: -0.005, kompa: -0.015, tarraxinha: -0.0075, suave: -0.00875, zouk: -0.0075 };
+const pairLevel = (key: string, other: string | undefined, weight: number) =>
+  (PAIR_STYLE_LEVEL[key] ?? 0) + (other ? ((PAIR_STYLE_LEVEL[other] ?? 0) - (PAIR_STYLE_LEVEL[key] ?? 0)) * weight : 0);
 /** Vertical room (m, negative) a pair figure leaves by default under the pelvis (`dip`). */
 const GINGA_ROOM = -0.008;
 /** Beats over which the ginga fades out when a touch starts, and back in when it ends. */
@@ -807,7 +813,10 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   // The close-couple figure limits extra bounce/flexion; generic deep pulses can put
   // two opposing knees through one another. Leg reach still determines pelvis height.
   const styleRootY = r.root.position.y;
-  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, styleRootY * 0.25) : styleRootY;
+  // #230 (owner, 28 Nov. 2026: no bounce; the rebound is felt in the hips, never in the height): in the pair figures the
+  // pelvis keeps its style's level instead of following its vertical rhythm, lowered by the level candidate of #230.
+  const level = pairLevel(o.styleKey, blend?.key, blend?.weight ?? 0);
+  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, level) + niveauCouple() : styleRootY;
   const desiredKnee = { L: r.kneeL.rotation.x, R: r.kneeR.rotation.x };
   const ownPosture = STYLES[o.styleKey].posture, otherPosture = blend ? STYLES[blend.key].posture : ownPosture, bw = blend?.weight ?? 0;
   // #206: an exercise stands upright on soft knees, whatever the style.
@@ -886,11 +895,15 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   const footOrientations = {} as Record<Side, THREE.Quaternion>;
   // Height of the ankle that bounds the pelvis height (the ankle target itself, except in a rolled walk).
   const bearingY = {} as Record<Side, number>;
+  // #231 (owner, 28 Nov. 2026): in pair the leader keeps his feet flat in every figure; the follower dances on the balls
+  // of her feet, heels up by `talonsSuiveuse` (src/essais.ts, to elect), her knees bending for it: her pelvis keeps its level.
+  const heels = figure && o.follower ? talonsSuiveuse() : 0;
   for (const s of SIDES) {
     // #73: outside the figures, the feet of a rolled walk carry a pitch from `plannedFeet` and roll like
     // figure feet; feet without a pitch (on the spot, solo ida, historical sorties) keep the style's rock.
     const rolled = !!figure || feet[s].pitch !== undefined;
-    const extra = rolled ? feet[s].pitch ?? 0 : s === "L" ? r.extraL : r.extraR;
+    const onBalls = heels > 0 ? Math.asin(Math.min(1, heels / model.legs[s].heel.distanceTo(model.legs[s].ball))) : 0;
+    const extra = figure && !o.follower ? 0 : rolled ? Math.max(feet[s].pitch ?? 0, onBalls || -Infinity) : s === "L" ? r.extraL : r.extraR;
     const flat = new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw);
     // #49: a figure foot rolls about its functional transverse axis (the GLB foot is turned out by
     // `toeOut`: rolling about the ankle's own x axis would also tip it sideways).
@@ -903,7 +916,7 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     let x = feet[s].x, z = feet[s].z;
     // #73: outside figures the style's own foot rock (`extraL`, `extraR`) also pivots on a ground point,
     // the ball when the heel rises, the heel when the toes rise: the support foot no longer slides.
-    const pivot = rolled ? feet[s].pivot : extra > 0 ? "ball" : extra < 0 ? "heel" : null;
+    const pivot = rolled ? (onBalls > 0 ? "ball" : feet[s].pivot) : extra > 0 ? "ball" : extra < 0 ? "heel" : null;
     if (pivot && extra !== 0) {
       const point = model.legs[s][pivot];
       const shift = point.clone().applyQuaternion(flat).sub(point.clone().applyQuaternion(q));
@@ -916,7 +929,10 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     if (!figure && feet[s].pitch !== undefined) {
       const flatY = soleHeight(model.legs[s].sole, flat);
       bearingY[s] = flatY + ((feet[s] as FootPlan).bear ?? 0) * (soleHeight(model.legs[s].sole, q) - flatY);
-    } else bearingY[s] = model.targets[s].y;
+    } else bearingY[s] = model.targets[s].y - (onBalls > 0
+      // #231: the heels the follower stands on do not lift her pelvis: only the figure's own roll of the foot may.
+      ? soleHeight(model.legs[s].sole, flat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(rollAxis, onBalls))) - soleHeight(model.legs[s].sole, flat)
+      : 0);
   }
   if (activeIK) {
     r.root.position.y = 0;
@@ -1005,11 +1021,12 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     // rising when the feet come together. The bounce comes on top, the same for both dancers.
     const hold = (figure as { holdLevel?: { dip: number; soft: number } } | null)?.holdLevel;
     if (hold) {
-      let under = Infinity;
+      // #230: the middle of the two hips, so that the pelvis's roll stays in the hips (the lower of the two lowered it).
+      let under = 0;
       for (const { s, hipOffset, reach2 } of bounds)
-        under = Math.min(under, soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y);
-      const level = under + Math.min(0, Math.max(hold.dip, styleRootY * 0.25)), lowest = Math.min(level, height);
-      height = lowest - hold.soft * Math.log(Math.exp(-(level - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
+        under += (soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y) / bounds.length;
+      const held = under + Math.min(0, Math.max(hold.dip, level)) + niveauCouple(), lowest = Math.min(held, height);
+      height = lowest - hold.soft * Math.log(Math.exp(-(held - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
     }
     r.root.position.y = height + (hold ? 0 : Math.min(0, styleY)) + bounce + (o.rootOffset?.y ?? 0);
     r.root.updateWorldMatrix(true, true);
