@@ -224,6 +224,12 @@ export const QUART_TWO = {
     leader: [QUARTS_SHAPES.leader[0], { ...QUARTS_SHAPES.leader[1], start: 1.42, end: 2.0, arcDelay: 0 }],
     follower: [QUARTS_SHAPES.follower[0], { ...QUARTS_SHAPES.follower[1], start: 1.05, end: 2.0 }],
   } as QuartsShapes,
+  /** #211 (`hold`, the leader's feet flat): his D leaves at 1.3 (left behind flat until 1.42, it let his pelvis drop to
+   * 79 cm). */
+  heldShapes: {
+    leader: [QUARTS_SHAPES.leader[0], { ...QUARTS_SHAPES.leader[1], start: 1.3, end: 2.0, arcDelay: 0 }],
+    follower: [QUARTS_SHAPES.follower[0], { ...QUARTS_SHAPES.follower[1], start: 1.05, end: 2.0 }],
+  } as QuartsShapes,
   root: { knots: [[0, 0], [0.35, 0.012], [1, QUART_LEAD / 2], [1.395, 0.47], [2, 1]] as [number, number][], drift: QUART_ROOT.drift },
   crossing: { from: 0.6, to: 1.32 },
   ginga: { from: [0, 0.4], until: [1.6, 1.95] },
@@ -245,10 +251,13 @@ export const QUART_TWO = {
    * window where the first feet leave (beats of the quarter); held until 1.0, his D knee met her G shin at 0.81 in the
    * game sessions (semba, suave; between the test's eighths of a beat). */
   kneeLead: { angle: 0.3, moving: { leader: 1, follower: 0 }, from: [0.3, 0.55], until: [0.6, 0.85] },
-  /** Held level: his place round C (`root`) goes further by « 1 » and while the block turns, over his virgula. */
-  rootHeld: { knots: [[0, 0], [0.35, 0.012], [1, 0.53], [1.4, 0.6], [2, 1]] as [number, number][], drift: QUART_ROOT.drift },
-  /** Held level: the trailing heel (his D, her G) rises on its ball (rad) while the first foot carries the dancer. */
-  heel: { leader: 0.3, follower: 0.25 }, heelFade: 0.8,
+  /** Held level: his place round C (`root`). With his heel up (until 3d93b86) it went further by « 1 », over his virgula;
+   * his feet flat, it stays between his feet until his D leaves (1.3), then goes on (a pelvis ahead of the flat D let it
+   * drop to 79 cm). */
+  rootHeld: { knots: [[0, 0], [0.35, 0.012], [1, 0.46], [1.3, 0.48], [1.6, 0.66], [2, 1]] as [number, number][], drift: QUART_ROOT.drift },
+  /** Held level: the trailing heel (his D, her G) rises on its ball (rad) while the first foot carries the dancer. The
+   * leader keeps his feet flat all the time (owner, 28 Nov. 2026; 0.3 until 3d93b86). */
+  heel: { leader: 0, follower: 0.25 }, heelFade: 0.8,
   /** Held level: the trailing heel rises over this window (beats of the quarter), as the weight arrives on the first foot
    * (rising with that foot's flight, from 0.75 the standing knees met: his D thigh, her G knee). */
   heelFrom: [0.7, 0.95],
@@ -258,6 +267,11 @@ export const QUART_TWO = {
    * first (in front of her, his D stands between her legs), then in under her hip. The foot is held to where it leaves and
    * where it lands over the first and last `pin` of its flight (her pelvis moves meanwhile). */
   gather: { x: 0.2, z: -0.15, pin: 0.1, early: 4 },
+  /** His D on « 2 » (owner, 28 Nov. 2026, after the films of 3d93b86: it went away as if avoiding something, 33 cm off the
+   * line from where it leaves to its place, instead of only stepping forward): one curve (quadratic) through the point
+   * `x`, `z` (m, his frame at the start of the quarter) from his virgula's heel, at `at` of its way; the straight line
+   * goes over that heel. */
+  step: { at: 0.55, x: -0.17, z: -0.01, follow: [1.7, 1.85] },
   /** Held level: her G knee turns `angle` (rad) to her right, towards her D, while her G steps back (beats of the quarter):
    * bending more than before, it met his trailing D thigh as it left (1.1 to 1.25, semba and suave, game sessions);
    * turned out to her left instead, it still did. */
@@ -314,7 +328,7 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
   const order: [FigureFoot, FigureFoot] = follower ? ["R", "L"] : ["L", "R"];
   const between = QUART_PROTO.v.turn === "entreLesPas";
   const span = quartBeats(), cycle = 4 * span;
-  const role = (shapes !== QUARTS_SHAPES ? shapes : span === 2 ? QUART_TWO.shapes : between ? QUART_BETWEEN_SHAPES : shapes)[follower ? "follower" : "leader"];
+  const role = (shapes !== QUARTS_SHAPES ? shapes : span === 2 ? QUART_PROTO.v.hold ? QUART_TWO.heldShapes : QUART_TWO.shapes : between ? QUART_BETWEEN_SHAPES : shapes)[follower ? "follower" : "leader"];
   const step = (time: number) => {
     const p = ((time % cycle) + cycle) % cycle;
     const quarter = Math.min(3, Math.floor(p / span));
@@ -367,6 +381,15 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     own = { x: own.x + bump.x * away, z: own.z + bump.z * away };
     // #49: the foot rolls (heel rise, swing, landing) along its calibrated arc; the arc's timing is kept.
     const startPoint = about(c, start[side], base), endPoint = about(c, start[side], base + QUARTER);
+    // #211 (`QUART_TWO.step`): his D steps forward, just behind his virgula's heel, instead of going round C.
+    if (!follower && index === 1 && span === 2 && QUART_PROTO.v.hold) {
+      const g = QUART_TWO.step, heel = rotate(QUART_HEEL_L, feet.L.yaw), by = rotate({ x: g.x, z: g.z }, base);
+      const m = { x: feet.L.x + heel.x + by.x, z: feet.L.z + heel.z + by.z };
+      const w0 = (1 - g.at) ** 2, w1 = 2 * g.at * (1 - g.at), w2 = g.at ** 2;
+      const pc = { x: (m.x - w0 * startPoint.x - w2 * endPoint.x) / w1, z: (m.z - w0 * startPoint.z - w2 * endPoint.z) / w1 };
+      own = { x: (1 - arc) ** 2 * startPoint.x + 2 * arc * (1 - arc) * pc.x + arc * arc * endPoint.x,
+        z: (1 - arc) ** 2 * startPoint.z + 2 * arc * (1 - arc) * pc.z + arc * arc * endPoint.z };
+    }
     // #211 (`QUART_TWO.gather`): her G steps back through a point under her pelvis instead of going round C.
     if (follower && index === 1 && span === 2 && QUART_PROTO.v.hold) {
       // Her pelvis's place and yaw at beat q of the quarter (as `root` and `rootYaw` below), and a point in its frame.
@@ -383,7 +406,8 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     }
     const travel = rotate({ x: endPoint.x - startPoint.x, z: endPoint.z - startPoint.z }, -base);
     // No roll around the crossing, where the interleaved knees leave no room for a heel rise.
-    const roll = QUARTS_BODY.roll * (1 - crossingAt(now.q));
+    // #211 (owner, 28 Nov. 2026): the leader keeps his feet flat all the time (no heel rise, no heel strike).
+    const roll = !follower && span === 2 && QUART_PROTO.v.hold ? 0 : QUARTS_BODY.roll * (1 - crossingAt(now.q));
     // #208 (`entreLesPas`, 25 Nov.): the follower's D steps straight back, without turning, then pivots on its ball,
     // loaded, while the couple turns: it lands where that pivot brings its ankle to the quarter's place.
     const backStep = between && follower && index === 0 && !!QUART_PROTO.v.pivot;
@@ -505,6 +529,13 @@ export function sampleQuartsPaire(beat: number, follower: boolean, rest: Record<
     * (1 - smooth((now.q - kl.until[0]) / (kl.until[1] - kl.until[0]))) : 0;
   const kneeYawSide = { L: kneeOut > 0 ? -QUART_KNEE.left * kneeOut : 0, R: kneeOut > 0 ? QUART_KNEE.right * kneeOut / QUARTER : herOut > 0 ? herOut : 0 };
   if (follower) { kneeYawSide.L -= lead; kneeYawSide.R -= lead * kl.moving.follower; } else { kneeYawSide.R -= lead; kneeYawSide.L -= lead * kl.moving.leader; }
+  // #211 (`QUART_TWO.step`): his D knee points where its foot does while it steps forward (turned with his pelvis, which
+  // is already half round, it met her pivoting D knee at 1.75), then goes back to its pelvis's rule before it lands (`follow`,
+  // beats of the quarter; turned out to his right until then, it met her G knee coming under her hip at 1.875).
+  if (!follower && span === 2 && QUART_PROTO.v.hold) {
+    const f = QUART_TWO.step.follow, w = 1 - smooth((now.q - f[0]) / (f[1] - f[0]));
+    kneeYawSide.R += w * Math.max(0, bodyYaw - feet.R.yaw - kneeYawSide.R);
+  }
   const hk = QUART_TWO.herKnee;
   if (follower && span === 2 && QUART_PROTO.v.hold)
     kneeYawSide.L += hk.angle * smooth((now.q - hk.from[0]) / (hk.from[1] - hk.from[0])) * (1 - smooth((now.q - hk.until[0]) / (hk.until[1] - hk.until[0])));

@@ -43,11 +43,11 @@
   },
   "quart de tour": {
     "R21": 0.015,
-    "R4": 9,
+    "R4": 7.6,
     "R8": {
       "leader": {
-        "long": 53.9,
-        "side": 53.9
+        "long": 55.8,
+        "side": 55.8
       },
       "follower": {
         "long": 52.7,

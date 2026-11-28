@@ -551,7 +551,11 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [x] Sa jambe G au « 2 » : un pas en arrière, dessiné dans le repère de son bassin (recul le long de son flanc, puis sous sa
   hanche), genou G jusqu'à 60° ; croisements réglés, dont un d'avant entre deux huitièmes (0,81) ; le quart échantillonné
   tous les seizièmes dans `test_ginga_couple`.
-- [ ] Films de sa jambe G, puis sortie du brouillon de #211.
+- [x] Sa jambe G validée (28 nov.).
+- [x] Son D au « 2 » : un pas en avant, pieds à plat en permanence, 17 cm derrière le talon de sa virgula (18 cm au plus de
+  la ligne droite, 33 avant), genou D qui suit son pied jusqu'à 1,7, départ à 1,3 ; aucun os croisé ; son bassin varie de
+  2,6 à 2,9 cm (pied à plat loin derrière), à reprendre avec le niveau plus bas de #230.
+- [ ] Films de son D, puis sortie du brouillon de #211.
 - [ ] Danser plus bas (#230) : niveaux candidats derrière `?essai=`, sur une branche à part.
 - [ ] Question au propriétaire : garder ou enlever le petit rebond du pas de base (1,4 cm) dans le quart.
 - [ ] Le pas de base qui suit le quart monte à 85,0 cm pendant un temps (raccord, déjà là avant).

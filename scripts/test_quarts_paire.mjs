@@ -16,7 +16,7 @@ if (process.env.QUART) api.setQuartProto(process.env.QUART);
 // #211 (28 Nov. 2026): a quarter lasts `B` beats (two, the retained quarter; four for the earlier candidates), the four
 // quarters `CYCLE`; `SHAPES`: the steps' windows that quarter uses.
 const B = api.quartBeats(), CYCLE = 4 * B, TWO = B === 2;
-const SHAPES = TWO ? api.QUART_TWO.shapes : api.QUART_BETWEEN_SHAPES;
+const SHAPES = TWO ? (api.QUART_PROTO.v.hold ? api.QUART_TWO.heldShapes : api.QUART_TWO.shapes) : api.QUART_BETWEEN_SHAPES;
 const near = (a, b, tolerance = 1e-8, label = '') => assert.ok(Math.abs(a - b) <= tolerance, `${label} ${a} != ${b} (tol ${tolerance})`);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const world = (f, name) => f.r[name].getWorldPosition(new THREE.Vector3());
@@ -261,7 +261,10 @@ console.log('PASS partage du placement des quarts en paire');
       if (TWO && api.QUART_PROTO.v.hold) {
         const inside = rows.filter(r => r.t >= 0 && r.t <= end), ys = inside.map(r => r.y), range = Math.max(...ys) - Math.min(...ys);
         const vy = Math.max(...inside.map(r => Math.abs(r.vy)));
-        assert(range < 2 && vy < 15, `${styleKey} ${role}: pelvis height varies ${range.toFixed(1)} cm, ${vy.toFixed(1)} cm per beat (≤ 2, 15)`);
+        // The leader keeps his feet flat (28 Nov. 2026): his D, flat, far behind his virgula, lets his pelvis dip as it
+        // leaves (the stride, about 40 cm, against the reach of his legs at the basic step's level; #230).
+        const most = role === 'guideur' ? { range: 3.2, vy: 16 } : { range: 2, vy: 15 };
+        assert(range < most.range && vy < most.vy, `${styleKey} ${role}: pelvis height varies ${range.toFixed(1)} cm, ${vy.toFixed(1)} cm per beat (≤ ${most.range}, ${most.vy})`);
         if (!worst.height || range > worst.height.range) worst.height = { range, styleKey, role };
         if (!worst.vy || vy > worst.vy.vy) worst.vy = { vy, styleKey, role };
       }

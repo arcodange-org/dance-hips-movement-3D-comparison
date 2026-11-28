@@ -418,6 +418,52 @@ Croisements rencontrés en route, tous réglés (os des jambes, GLB) :
   du mode jeu, semba et suave). Les genoux d'appui reviennent face au partenaire plus tôt (`kneeLead`, de 0,6 à 0,85 au
   lieu de 0,75 à 1,0). Le test du ginga échantillonne désormais le quart tous les seizièmes de temps (`test_ginga_couple`).
 
+## Son D au « 2 » : un pas en avant, pieds à plat (28 novembre, après les films de 3d93b86)
+
+Le propriétaire a validé la jambe G de la suiveuse. Il fait corriger la jambe D du guideur : elle s'éloignait comme pour
+éviter quelque chose, au lieu de ne faire qu'avancer. Il précise aussi que le guideur garde les pieds à plat en
+permanence (la suiveuse sur l'avant-pied sera traitée dans #231).
+
+**Avant** (3d93b86) : son D tournait autour de C (`bulge` 0,4, `bump` vers sa droite). Dans son repère au départ, il
+s'écartait jusqu'à 32 cm sur sa droite, puis revenait de 40 cm vers sa place : 33 cm au plus de la ligne droite départ →
+arrivée. Dans le repère de son bassin, qui tourne, il reculait même d'abord (de 20 à 32 cm derrière lui) avant
+d'avancer. Il montait sur l'avant-pied de 0,7 à 1,42 (17°), et la marche roulait ses pieds (talon levé au départ, pointe
+levée à la pose).
+
+**Ce que le détour évitait** : la ligne droite passe sur le talon de sa virgula, posée en travers du chemin (90° plus
+10°). Un peu plus près du centre, son genou D rencontrait celui de la suiveuse, qui pivote sur son D (1,75), puis son
+genou G qui revient sous sa hanche (1,75 à 1,875).
+
+**Maintenant** :
+
+- **Pieds à plat** : plus de talon levé (`heel.leader` 0) ni de pied qui roule dans ce quart (aucune inclinaison de ses
+  pieds, mesuré).
+- **Le chemin** (`QUART_TWO.step`) : une seule courbe du second degré. Elle passe 17 cm sur sa droite du talon de sa
+  virgula, à 55 % du chemin : 18 cm au plus de la ligne droite (33 avant). Dans le repère de son bassin, son D ne fait plus
+  qu'avancer (de 18 cm derrière à 5 cm devant). Il pivote en chemin, dans la seconde moitié de son vol, comme avant. Plus
+  près de la ligne (9 à 15 cm du talon), il touchait encore le genou G de la suiveuse à 1,75 dans les séances du mode
+  jeu (semba, suave).
+- **Son genou D** suit son pied jusqu'à 1,7, puis revient à la règle de son bassin avant de se poser (1,7 à 1,85). Tourné
+  avec son bassin déjà à mi-tour, il rencontrait le genou D de la suiveuse à 1,75 ; tourné vers sa droite jusqu'à la pose,
+  son genou G à 1,875.
+- **Son D part à 1,3** au lieu de 1,42 (`heldShapes`), et la place de son bassin reste entre ses pieds jusque-là
+  (`rootHeld` : 46 % du quart au « 1 », 48 % à 1,3, 66 % à 1,6). Laissé à plat loin derrière jusqu'à 1,42 sous un bassin
+  déjà au-dessus de la virgula, il faisait descendre le bassin à 79 cm.
+
+**La hauteur de son bassin** : 2,6 à 2,9 cm selon le style (1,2 à 1,7 cm avec le talon levé), au plus bas quand son D part
+(1,3 à 1,4), en douceur : 7 à 13 cm par temps au plus, 160 à 500 cm/temps² ; la suiveuse ne change pas (1,1 à 1,5 cm).
+La cause est la longueur du pas : entre sa virgula (un pied plus loin, élue) et son D à plat, environ 40 cm, quand chaque
+jambe n'atteint qu'environ 18 cm à l'horizontale au niveau du pas de base, ce niveau n'étant que 0,5 à 2 cm sous la
+portée des genoux au plus droit (30°). Le talon levé rattrapait la différence. Un niveau plus bas obtenu en pliant
+davantage sous le même plancher de 30° (#230) laisserait plus de portée aux grands pas : à mesurer avec les candidats de
+#230. La garde de hauteur du test des quarts accepte 3,2 cm pour le guideur, 2 cm pour la suiveuse.
+
+Mesuré (mode jeu, quinconce, amplitude 1) : aucun os croisé (sonde des quarts, ginga du mode jeu, séances du mode jeu
+échantillonnées tous les seizièmes de temps) ; semelles disjointes ; au sol 489 cm/temps² au plus. Contact des plexus
+(R4) : 7,6 cm (9,0 avec son bassin au-dessus de la virgula, 8,4 avant le niveau tenu) ; pas du guideur (R8) : 55,8 cm,
+mesuré de cheville à cheville d'un temps à l'autre (son D n'est plus sur l'avant-pied au « 1 » ; 54,8 avant le niveau
+tenu). Cliquets enregistrés à nouveau.
+
 ## À vérifier une fois élu (tests sur le GLB réel, `scripts/test_quarts_paire.mjs`)
 
 - Contraintes de la spec #37 inchangées : fin de chaque quart égale au départ tourné d'un quart autour de C, retour au
