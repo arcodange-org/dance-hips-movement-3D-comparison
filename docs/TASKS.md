@@ -549,6 +549,19 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
   quart), plexus (5 cm), coude de la suiveuse ; sonde `scripts/sonde_croisements_couple.mjs` ; mesures enregistrées reprises.
 - [x] Films à 30° dans le dossier du vote (quart de tour, sortie fille, ida e volta en couple).
 
+## Ida e volta : le pied sorti ne prend qu'une partie du poids (#210)
+
+- [x] Spec ([spec](spec-ida-poids.md)) ; mesures (`scripts/mesure_ida_poids.mjs`) ; candidats sous `?idaPoids=`
+  (`peu`, `moitie`, `troisQuarts`) ; aucun croisement d'os.
+- [x] Films et vote : page de vote, quinzième tour, question 31 ([dossier](elections/ida-poids/README.md)).
+- [x] Après le vote (C, 75 %) : la part élue par défaut (appuis, bassin, ginga), tests repris, allers-retours insérés
+  vérifiés (#144), R27 complétée, saccades.
+- [x] Ginga continu par défaut (`idaGingaWindows`, `?idaGinga=tenu` pour l'ancien) ; mesures `scripts/mesure_ida_ginga.mjs`.
+- [x] Contraposition : le plafond de 18° reste (décision du 25 novembre), l'essai à 20° est retiré.
+- [x] Bassin continu en vitesse sur tout le cycle (`IDA_FLOW`, `idaFlowBeat`) ; garde dans `test_ida_paire` (1 cm par
+  temps au moins) ; mesures `scripts/mesure_vitesse_bassin_ida.mjs`, tracé `scripts/tracer_bassin_ida.mjs` ; films avant /
+  après ([dossier](elections/ida-poids/README.md)).
+
 ## Quart de tour en couple : la virgula avance, la rotation s'accélère moins vite (#208)
 
 - [x] Spec ([spec](spec-quart-virgula.md)) ; mesures (`scripts/mesure_quart_virgula.mjs`) ; candidats sous `?quart=`

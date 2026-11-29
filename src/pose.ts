@@ -1000,7 +1000,8 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     // #73, R34: in a rolled walk outside the figures, a foot in the air or landing bends its knee instead
     // of lifting the pelvis, and the heel rising at push-off holds the pelvis up by a share only (`bear`).
     // On these long steps the pelvis otherwise jumped up as the trailing heel rose.
-    if (!figure && feet[s].pitch !== undefined) {
+    // #210: a figure foot may declare it too (`bear`): the ida e volta's moving foot, whose hips keep swaying.
+    if ((!figure && feet[s].pitch !== undefined) || (figure && (feet[s] as FootPlan).bear !== undefined)) {
       const flatY = soleHeight(leg.sole, flat);
       bearingY[s] = flatY + ((feet[s] as FootPlan).bear ?? 0) * (height - flatY);
       rise[s] = bearingY[s] - flatY;

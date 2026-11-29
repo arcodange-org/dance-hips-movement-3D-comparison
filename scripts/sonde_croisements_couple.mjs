@@ -26,6 +26,10 @@ await build({ stdin: { contents: ['pose', 'anatomy', 'styles', 'rigJoints', 'pla
   bundle: true, packages: 'external', platform: 'node', format: 'esm', outfile: bundle.pathname,
   define: { 'import.meta.env.BASE_URL': '"/"' }, logLevel: 'silent', plugins: settings.length ? [tune] : [] });
 const api = await import(bundle.href); unlinkSync(bundle);
+// #210: IDA_POIDS=<candidat> probes a candidate share of the weight in the ida e volta (`?idaPoids=` in the app).
+if (process.env.IDA_POIDS) api.setIdaWeightProto(process.env.IDA_POIDS);
+// #210: IDA_GINGA=tenu holds the ginga between two go-and-returns (the model before).
+if (process.env.IDA_GINGA) api.setIdaGingaFlow(process.env.IDA_GINGA);
 // #208: QUART=<candidat> measures a candidate quarter turn (`?quart=` in the app).
 if (process.env.QUART) api.setQuartProto(process.env.QUART);
 const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;

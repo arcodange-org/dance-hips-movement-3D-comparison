@@ -23,7 +23,7 @@ import { STYLES, movementOf, movementFlags, movementAllowed, travelAllowed, PAIR
 import { setKneeFloor } from "./pose";
 import { setUmDoisGesture } from "./umDois";
 import { QUARTS_PAIR_DZ, setQuartProto } from "./quartsPaire";
-import { IDA_PAIR_DZ } from "./idaPaire";
+import { IDA_PAIR_DZ, setIdaWeightProto, setIdaGingaFlow } from "./idaPaire";
 import { PLACE_PAIR_DZ } from "./placePaire";
 import { parseVec3, buildShareUrl } from "./share";
 import { parseShareParams } from "./shareParams";
@@ -44,6 +44,11 @@ setSembaProto(readParams().get("semba"));
 setUmDoisProto(readParams().get("unDeux"));
 // #203 (docs/spec-flexion-minimale.md): `?flexion=<degrés>` shows another minimum flexion of the knees than the elected 30°.
 setKneeFloor(readParams().get("flexion"));
+// #210 (docs/spec-ida-poids.md): three quarters of the weight on the foot that goes out in the ida e volta (elected on
+// 25 Nov.); `?idaPoids=entier|peu|moitie` shows the other candidates.
+setIdaWeightProto(readParams().get("idaPoids"));
+// #210: `?idaGinga=tenu` holds the ginga between two go-and-returns (the model before the vote of 25 Nov.).
+setIdaGingaFlow(readParams().get("idaGinga"));
 // #208 (docs/spec-quart-virgula.md): `?quart=<nom>` shows another pair quarter turn than the retained one (`ancien`: before #208,
 // `pivotSuiveur`: the follower steps straight back, then pivots on her D; #211: the retained quarter is danced in two beats
 // since 28 Nov. 2026, `quatreTemps` shows the four-beat one, `deuxTemps` the other two-beat prototype).
