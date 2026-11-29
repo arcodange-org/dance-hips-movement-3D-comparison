@@ -19,7 +19,7 @@ import { isIsolationId, isolationSettings } from "./isolations";
 import CompassRose from "./components/CompassRose";
 import { resolveCam, resolveView, viewAnglesOf, SOLID_TORSO_OPACITY } from "./cameras";
 import { usePersistentState } from "./hooks/usePersistentState";
-import { STYLES, movementOf, movementFlags, movementAllowed, travelAllowed, PAIR_DZ, setKompaProto, setSembaProto, setUmDoisProto, type ModeKey, type MovementKey } from "./styles";
+import { STYLES, movementOf, movementFlags, movementAllowed, travelAllowed, PAIR_DZ, setKompaProto, setSembaProto, setUmDoisProto, setTrunk, type ModeKey, type MovementKey } from "./styles";
 import { setKneeFloor } from "./pose";
 import { setUmDoisGesture } from "./umDois";
 import { QUARTS_PAIR_DZ, setQuartProto } from "./quartsPaire";
@@ -42,6 +42,9 @@ setSembaProto(readParams().get("semba"));
 // #196 (docs/spec-pas-de-base-1-2.md): the « 1 2 » is the basic step of the kizomba and of the semba alone;
 // `?unDeux=large|court|doux` shows another candidate than the elected ones.
 setUmDoisProto(readParams().get("unDeux"));
+// #223 (docs/spec-isolation-buste.md): above the navel the trunk stays still; `?buste=elu` shows the trunk of before
+// (the kompa's and the « 1 2 »'s as voted on 23 and 24 Nov.).
+setTrunk(readParams().get("buste"));
 // #203 (docs/spec-flexion-minimale.md): `?flexion=<degrés>` shows another minimum flexion of the knees than the elected 30°.
 setKneeFloor(readParams().get("flexion"));
 // #208 (docs/spec-quart-virgula.md): `?quart=<nom>` shows another pair quarter turn than the retained one (`ancien`: before #208,

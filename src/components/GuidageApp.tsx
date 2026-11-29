@@ -13,7 +13,7 @@ import VitrineHud from "./jeu/VitrineHud";
 import CadreLibre from "./jeu/CadreLibre";
 import { SANS_MARGES, type Marges } from "../jeuHud";
 import { createDanceClock, seekClock, type DanceClock } from "../clock";
-import { STYLES } from "../styles";
+import { STYLES, setTrunk } from "../styles";
 import { useMusic } from "../music/useMusic";
 import { RECORDING_CREDIT } from "../music/recordings";
 import { SOLID_TORSO_OPACITY } from "../cameras";
@@ -26,6 +26,8 @@ import {
   type GuideFigure, type GuideGinga, type GuideKind, type GuideSample,
 } from "../guidage";
 
+// #223 (docs/spec-isolation-buste.md): `?buste=elu` shows the trunk of before in the game and the showcase too.
+if (typeof window !== "undefined") setTrunk(new URLSearchParams(window.location.search).get("buste"));
 // #211 (docs/spec-quart-virgula.md): `?quart=<nom>` dances another quarter turn than the retained one in the game too
 // (`quatreTemps`: the four-beat quarter of before 28 Nov. 2026); before the session reads the figures' lengths.
 setQuartProto(new URLSearchParams(window.location.search).get("quart"));
