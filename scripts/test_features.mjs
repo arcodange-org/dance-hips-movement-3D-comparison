@@ -411,6 +411,31 @@ const steps = [
     const got = pageMod().nomDuPas(m[1]);
     if (got !== m[2]) throw new Error(got);
   }],
+  // #234 : pendant un exercice d'isolation, la barre de lecture écrit l'exercice (exerciceAffiche, src/page.ts).
+  [/^(avec le miroir, )?l'exercice "([\w-]+)" s'écrit "([^"]+)", "([^"]*)"$/, (c, m) => {
+    const got = pageMod().exerciceAffiche({ id: m[2], miroir: !!m[1], pointes: false }, 0);
+    if (got.nom !== m[3] || got.detail !== m[4]) throw new Error(`« ${got.nom} », « ${got.detail} »`);
+  }],
+  [/^(sur la pointe des pieds, )?au battement ([\d.]+), l'exercice "([\w-]+)" se joue à "([^"]+)"$/, (c, m) => {
+    const got = pageMod().exerciceAffiche({ id: m[3], miroir: false, pointes: !!m[1] }, Number(m[2])).vitesse;
+    if (got !== m[4]) throw new Error(got);
+  }],
+  [/^chaque exercice a un nom, et chaque vitesse ses mots$/, () => {
+    const page = pageMod();
+    for (const id of mod.isolations.ISOLATION_IDS) {
+      for (const miroir of [false, true]) {
+        const e = page.exerciceAffiche({ id, miroir, pointes: true }, 0);
+        if (!e.nom.trim() || e.nom.includes(" : ") || e.detail.includes(" : ")) throw new Error(`${id} : « ${e.nom} », « ${e.detail} »`);
+      }
+      const stages = mod.isolations.isolationStages(id);
+      let start = 0;
+      for (const beats of stages) {
+        const v = page.exerciceAffiche({ id, miroir: false, pointes: false }, start).vitesse;
+        if (!v || v.startsWith("undefined")) throw new Error(`${id}, battement ${start} : ${v}`);
+        start += beats;
+      }
+    }
+  }],
   [/^un repère (affiché|masqué) (avec|sans) sa boussole se lit "(\w+)"$/, (c, m) => {
     const got = pageMod().repereOf(m[1] === "affiché", m[2] === "avec");
     if (got !== m[3]) throw new Error(got);

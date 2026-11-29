@@ -500,6 +500,14 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [x] Vote du 25 novembre (tour 17) : talons à mi-hauteur, l'exercice des talons aux trois vitesses, films validés ;
   `talonsBas` et `talonsTenue` retirés ; films refaits avec les muscles.
 
+## La page écrit l'exercice, pas un style ni une figure (#234)
+
+- [x] Issue #234 ; spec poussée en premier ([spec](spec-page-scene-panneau.md#pendant-un-exercice-disolation-234)).
+- [x] Pas de pastille de style pendant un exercice ; la barre écrit son nom, ce qu'il fait et la vitesse jouée, la
+  gauche et la droite échangées avec le miroir (`exerciceAffiche`, `src/page.ts`).
+- [x] Gherkin (`docs/features/page-scene-panneau.feature`) ; mesure dans un navigateur, vues « seul-exercice » et
+  « comparer-exercice » (`scripts/mesure_page.mjs`).
+
 ## Le pied pivote sur la plante, les orteils à plat (#225)
 
 - [x] Issue #225 ; spec poussée en premier ([spec](spec-pied-sur-la-plante.md)) ; PR empilée sur #217.

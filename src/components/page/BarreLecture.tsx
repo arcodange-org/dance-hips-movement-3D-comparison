@@ -2,7 +2,7 @@
  * tempo, son ; et ce qui se danse (le pas d'une figure en cinq actions, sinon le compte et la figure). */
 import { seekClock, type DanceClock } from "../../clock";
 import { transitionAt, type TransitionKey } from "../../transitions";
-import { compteDe, figureLabel, nomDuPas, pasAffiche, pasVoisin } from "../../page";
+import { compteDe, exerciceAffiche, figureLabel, nomDuPas, pasAffiche, pasVoisin, type ExerciceJoue } from "../../page";
 import type { MovementKey } from "../../styles";
 import { IconeLecture, IconePause, IconeRejouer, IconeRetour, IconeSon, IconeSonCoupe, IconeSuivant } from "../jeu/icones";
 import { BoutonIcone, Curseur, FOCUS, useBattement, useTactile } from "./commun";
@@ -14,22 +14,29 @@ const PAS = 5;
 export const cleDesPas = (movement: MovementKey, deuxiemePas: string): TransitionKey =>
   movement === "sortieF" ? (deuxiemePas === "back" ? "sortieF:back" : "sortieF") : "sortieG";
 
-/** Ce qui se danse : numéro et nom du pas, ou compte et figure ; `phrases` ajoute le guideur et la suiveuse. */
-export function EtatPas({ clock, movement, cle, phrases = false, compact = false }: {
+/** Ce qui se danse : numéro et nom du pas, ou compte et figure, ou compte et exercice (#234) ; `phrases` ajoute le
+ * guideur et la suiveuse, ou ce que fait l'exercice et sa vitesse. */
+export function EtatPas({ clock, movement, cle, exercice = null, phrases = false, compact = false }: {
   clock: DanceClock; movement: MovementKey;
   /** Figure en cinq actions : ses transitions ; sinon null. */
-  cle: TransitionKey | null; phrases?: boolean; compact?: boolean;
+  cle: TransitionKey | null;
+  /** #234 : l'exercice d'isolation joué, à la place de la figure. */
+  exercice?: ExerciceJoue | null;
+  phrases?: boolean; compact?: boolean;
 }) {
   const beat = useBattement(clock);
   const pas = cle ? pasAffiche(beat, PAS) : 0;
   const transition = cle ? transitionAt(cle, beat) : null;
+  const ex = exercice ? exerciceAffiche(exercice, beat) : null;
   const nombre = cle ? (pas > 0 ? pas : "·") : compteDe(beat);
-  const titre = cle ? (pas > 0 && transition ? nomDuPas(transition.title) : "Départ") : figureLabel(movement);
+  const titre = ex ? ex.nom : cle ? (pas > 0 && transition ? nomDuPas(transition.title) : "Départ") : figureLabel(movement);
   return (
     <div className="flex min-w-0 items-center gap-3" aria-live="off">
       <span aria-label={cle ? "pas" : "compte"} className={`shrink-0 font-bold leading-none tabular-nums text-slate-100 ${compact ? "text-2xl" : "text-3xl"}`}>{nombre}</span>
       <div className="min-w-0">
-        <div className={`truncate font-bold text-slate-100 ${compact ? "text-[15px]" : "text-lg"}`}>{titre}</div>
+        <div className={`truncate font-bold text-slate-100 ${compact ? "text-[15px]" : "text-lg"}`} data-exercice={exercice?.id}>{titre}</div>
+        {ex && phrases && ex.detail && <p className="truncate text-[13px] leading-snug text-slate-300" title={ex.detail}>{ex.detail}</p>}
+        {ex && <p className={`truncate leading-snug text-slate-400 ${compact ? "text-[12px]" : "text-[13px]"}`} aria-label="vitesse">{ex.vitesse}</p>}
         {phrases && transition && <>
           <p className="truncate text-[13px] leading-snug text-slate-300" title={transition.leader}>
             <b className="font-semibold text-amber-300">Guideur</b> {transition.leader}
@@ -98,9 +105,9 @@ export function Tempo({ bpm, onBpm, conseille, court = false, className = "" }: 
   );
 }
 
-export default function BarreLecture({ clock, disposition, movement, cle, playing, onPlaying, bpm, onBpm, conseille, son }: {
+export default function BarreLecture({ clock, disposition, movement, cle, exercice = null, playing, onPlaying, bpm, onBpm, conseille, son }: {
   clock: DanceClock; disposition: Disposition; movement: MovementKey;
-  cle: TransitionKey | null; playing: boolean; onPlaying: (playing: boolean) => void;
+  cle: TransitionKey | null; exercice?: ExerciceJoue | null; playing: boolean; onPlaying: (playing: boolean) => void;
   bpm: number; onBpm: (bpm: number) => void; conseille: { bpm: number; nom: string; court: string } | null; son: PageSon;
 }) {
   const large = disposition === "large";
@@ -126,7 +133,7 @@ export default function BarreLecture({ clock, disposition, movement, cle, playin
   );
   return (
     <div className={`flex shrink-0 flex-col border-t border-slate-800 bg-slate-950 ${large ? "gap-3 px-5 py-3.5" : "gap-1 px-3 py-2"}`}>
-      {large && <EtatPas clock={clock} movement={movement} cle={cle} phrases />}
+      {large && <EtatPas clock={clock} movement={movement} cle={cle} exercice={exercice} phrases />}
       <div className={`flex items-center ${large ? "flex-wrap gap-x-4 gap-y-2" : "justify-between gap-2"}`}>
         <div className="flex items-center gap-2">{lecture}{rejouer}</div>
         {cle && <Pas clock={clock} onPose={poser} serre={!large} fleches={disposition === "couche"} />}

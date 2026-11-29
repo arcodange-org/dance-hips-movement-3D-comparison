@@ -581,6 +581,7 @@ export default function App() {
         volume: musicVolume, onVolume: setMusicVolume, recording: music.recording,
         hasRecording: recordingOf(musicStyleKey) !== undefined, source: musicSource, onSource: setMusicSource,
         unavailable: music.unavailable, loading: music.loading }}
+      exercice={isolation ? { id: isolation.id, miroir: isolation.settings.miroir, pointes: isolation.settings.pointes } : null}
       mesures={hud}
       mesuresB={hudB}
       onShare={onShare}

@@ -7,6 +7,7 @@
 // Usage : CHROME_PATH=... node scripts/mesure_page.mjs <adresse de l'app> [dossier des captures]
 //   ex.   node scripts/mesure_page.mjs http://localhost:5173/ docs/captures/page-scene-panneau
 //   PROFILS=ordinateur,iphone14-droit … pour ne mesurer que certains profils.
+//   VUES=seul,seul-exercice … pour ne mesurer que certaines vues.
 // Hors `npm test` (il faut un navigateur et un serveur). Code de sortie 1 si un critère échoue.
 import { createRequire } from "node:module";
 import { mkdirSync, rmSync } from "node:fs";
@@ -53,6 +54,15 @@ const VUES = {
   // Ouverte en pause sur le pas 2, pour essayer les pas.
   "couple-sortie": { query: "?mode=pair&style=kizomba&sortieG=1&muscles=1&playing=0&sortieBeat=2", onglet: "couple", movement: "sortieG", styles: ["kizomba"] },
   "seul-kompa": { query: "?mode=solo&style=kompa&ida=1", onglet: "seul", movement: "ida", styles: ["kompa"] },
+  // #234 : un exercice d'isolation, sur la pointe des pieds ; la barre écrit son nom, aucune pastille de style.
+  "seul-exercice": { query: "?mode=solo&style=kizomba&isolation=cou-cercle&pointes=1", onglet: "seul", movement: "none", styles: ["kizomba"], exercice: "Le cercle de la tête" },
+  "comparer-exercice": { query: "?mode=compare&style=kizomba&styleB=semba&isolation=talons", onglet: "comparer", movement: "none", styles: ["kizomba", "semba"], exercice: "Les talons" },
+};
+/** Vues mesurées seulement sur certains profils (les autres vues : tous). */
+const PROFILS_DE_VUE = {
+  "seul-kompa": ["ordinateur", "iphone14-droit"],
+  "seul-exercice": ["ordinateur", "iphone14-droit", "iphoneSE-droit", "iphone14-couche", "iphone-couche-onglets"],
+  "comparer-exercice": ["ordinateur", "iphone14-droit"],
 };
 /** Commandes que la page doit montrer, tiroirs ouverts, à sa première ouverture (son coupé, source par défaut). */
 function attendues(vue) {
@@ -96,11 +106,13 @@ const ouvrirTiroirs = () => { for (const b of document.querySelectorAll('[data-t
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ["--no-sandbox", "--ignore-gpu-blocklist", "--enable-webgl"] });
 const echecs = [];
 const choisis = process.env.PROFILS ? process.env.PROFILS.split(",") : null;
+const vuesChoisies = process.env.VUES ? process.env.VUES.split(",") : null;
 console.log("vue · profil | écran | disposition | scène à l'ouverture | cliquables à l'ouverture | commandes, tiroirs ouverts | mots | résultat");
 for (const [profil, device] of Object.entries(PROFILS)) {
   if (choisis && !choisis.includes(profil)) continue;
   for (const [nomVue, vue] of Object.entries(VUES)) {
-    if (nomVue === "seul-kompa" && profil !== "ordinateur" && profil !== "iphone14-droit") continue;
+    if (PROFILS_DE_VUE[nomVue] && !PROFILS_DE_VUE[nomVue].includes(profil)) continue;
+    if (vuesChoisies && !vuesChoisies.includes(nomVue)) continue;
     const { defaultBrowserType, ...options } = device;
     const context = await browser.newContext(options);
     const page = await context.newPage();
@@ -126,6 +138,13 @@ for (const [profil, device] of Object.entries(PROFILS)) {
       if (m.cachees.length) refus.push(`hors d'atteinte : ${m.cachees.join(", ")}`);
       if (m.defilement.x > 1) refus.push(`défilement horizontal de ${m.defilement.x} px`);
       if (m.disposition !== "droit" && m.defilement.y > 1) refus.push(`la page défile de ${m.defilement.y} px alors que seul le panneau doit défiler`);
+      // #234 : pendant un exercice, aucune pastille de style, et la barre écrit l'exercice ; sinon la pastille du style.
+      const e = await page.evaluate(() => ({ pastilles: document.querySelectorAll("[data-pastille-style]").length,
+        noms: [...document.querySelectorAll("[data-exercice]")].map(t => t.textContent) }));
+      if (vue.exercice) {
+        if (e.pastilles) refus.push(`exercice : ${e.pastilles} pastille(s) de style sur la scène`);
+        if (!e.noms.length || e.noms.some(n => n !== vue.exercice)) refus.push(`exercice : la barre écrit « ${e.noms.join(" / ")} »`);
+      } else if (!e.pastilles || e.noms.length) refus.push(`hors exercice : ${e.pastilles} pastille(s) de style, ${e.noms.length} nom d'exercice`);
       if (shots) await page.screenshot({ path: join(shots, `${nomVue}-${profil}.jpg`), type: "jpeg", quality: 85, timeout: 180000 });
 
       // 2. Tiroirs ouverts : les commandes sont celles de l'inventaire, à la bonne taille, dans la largeur.

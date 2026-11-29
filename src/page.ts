@@ -1,8 +1,10 @@
 // Page principale : la scène toujours visible, les réglages dans un panneau (#192,
 // docs/spec-page-scene-panneau.md). Onglets, figures offertes, inventaire des commandes et de leur place,
-// pas affiché d'une figure, repère au centre, préréglage « Hanches au ralenti ».
+// pas affiché d'une figure, repère au centre, préréglage « Hanches au ralenti », ce qu'écrit la barre pendant un
+// exercice d'isolation (#234).
 // Fonctions PURES, testées en node (docs/features/page-scene-panneau.feature).
 import { STYLES, movementAllowed, travelAllowed, type ModeKey, type MovementKey } from "./styles";
+import { ISOLATIONS, isolationStage, type IsolationId } from "./isolations";
 
 /** Ce qu'on regarde : un danseur, deux styles côte à côte, le couple. Le jeu est un lien. */
 export type Onglet = "seul" | "comparer" | "couple";
@@ -161,6 +163,29 @@ export function pasVoisin(beat: number, sens: -1 | 1, total = 5): number {
 export const compteDe = (beat: number): number => (Number.isFinite(beat) ? ((Math.floor(beat) % 8) + 8) % 8 + 1 : 1);
 /** « 4 · Droit, retour en face » : le numéro est affiché à part, le nom seul reste. */
 export const nomDuPas = (label: string): string => label.replace(/^\s*(Départ|\d+)\s*·\s*/, "");
+
+/** #234 : l'exercice d'isolation joué (`isolation=`), avec le miroir et la pointe des pieds. */
+export interface ExerciceJoue { id: IsolationId; miroir: boolean; pointes: boolean }
+/** Ce qu'écrit la barre de lecture pendant un exercice : son nom, ce qu'il fait, la vitesse jouée. */
+export interface ExerciceAffiche { nom: string; detail: string; vitesse: string }
+/** La vitesse jouée, en mots de danseur (les mêmes que sous les films des exercices). */
+export const VITESSES: Record<number, string> = {
+  2: "Deux temps par mouvement", 1: "Un temps par mouvement", 0.5: "Un demi-temps par mouvement",
+};
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Gauche et droite échangées, comme le mouvement avec `miroir=1`. */
+const enMiroir = (s: string) => s.replace(/\b(gauche|droite)\b/g, m => (m === "gauche" ? "droite" : "gauche"));
+/** Le nom du catalogue (« Le cercle de la tête : devant, à droite, … ») coupé aux deux-points : le nom, puis ce que
+ * fait l'exercice ; la vitesse du temps `beat`, et « sur la pointe des pieds » quand les talons sont levés toute la
+ * boucle (pas dans l'exercice des talons, qui les lève et les baisse de lui-même). */
+export function exerciceAffiche(e: ExerciceJoue, beat: number): ExerciceAffiche {
+  const texte = e.miroir ? enMiroir(ISOLATIONS[e.id].nom) : ISOLATIONS[e.id].nom;
+  const coupe = texte.indexOf(" : ");
+  const nom = coupe < 0 ? texte : texte.slice(0, coupe), detail = coupe < 0 ? "" : majuscule(texte.slice(coupe + 3));
+  const pointes = e.pointes && ISOLATIONS[e.id].famille !== "pieds";
+  const vitesse = VITESSES[isolationStage(e.id, Number.isFinite(beat) ? beat : 0).speed] + (pointes ? ", sur la pointe des pieds" : "");
+  return { nom, detail, vitesse };
+}
 
 /** Repère au centre de la piste : rien, le point, ou le point et sa boussole (`repere=`, `boussole=`). */
 export type Repere = "masque" | "point" | "boussole";

@@ -60,6 +60,9 @@ dépôt (ce fichier, `docs/spec-*.md`, `docs/adr/*`, `docs/TASKS.md`, README) et
   sans la montée des chevilles. Le pied du squelette est d'un bloc : talon levé, il tient sur le bout des orteils.
 - Élu le 25 novembre (tour 17, [dossier](docs/elections/2026-11-25-pointes-talons/README.md)) : les talons montent à
   mi-hauteur ; l'exercice des talons suit les trois vitesses ; les films conviennent. Interrupteurs retirés.
+- Page principale (#234) : pendant un exercice, ni pastille de style ni nom de figure ; la barre de lecture écrit
+  l'exercice, ce qu'il fait et la vitesse jouée (`exerciceAffiche`, `src/page.ts` ;
+  [spec](docs/spec-page-scene-panneau.md#pendant-un-exercice-disolation-234)).
 
 ## Jamais de jambe tendue : 30° de flexion au moins (#203, 24-25 novembre 2026)
 

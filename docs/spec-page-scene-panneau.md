@@ -231,7 +231,8 @@ Par l'adresse seulement, inchangé : `cam`, `angle`, `zoom`, `campos`, `camtgt`,
 ## Code
 
 - `src/page.ts` (pur) : onglets, figures offertes par onglet, inventaire `COMMANDES` et `commandeVisible`,
-  pas affiché et pas voisin, compte, repère au centre, préréglage « Hanches au ralenti ».
+  pas affiché et pas voisin, compte, repère au centre, préréglage « Hanches au ralenti » ; ce qu'écrit la barre
+  pendant un exercice (`exerciceAffiche`, #234).
 - `src/components/page/` : `PagePrincipale` (disposition, bandeau, scène), `BarreLecture`, `Panneau` (style,
   figure, tiroirs), `APropos`, `commun` (boutons, choix, interrupteurs, curseurs, tiroir), `types`.
 - `src/components/credit.ts` : l'attribution, la même dans le jeu, la vitrine et la page.
@@ -244,7 +245,8 @@ Par l'adresse seulement, inchangé : `cam`, `angle`, `zoom`, `campos`, `camtgt`,
 
 - `docs/features/page-scene-panneau.feature`, dans `npm test` : onglets et modes, figures par onglet,
   commandes affichées selon la vue, pas affiché et pas voisin, repère au centre, « Hanches au ralenti »
-  et son retour, chaque paramètre du lien partagé a sa commande.
+  et son retour, chaque paramètre du lien partagé a sa commande ; pendant un exercice, le nom, ce qu'il fait et la
+  vitesse jouée, le miroir (#234).
 - `scripts/mesure_page.mjs <adresse> [dossier]` (navigateur, hors `npm test`), à l'ordinateur et avec les
   profils de téléphone de Playwright, pour les vues « Seul », « Comparer », « En couple » et « En couple,
   sortie garçon ». Critères :
@@ -253,7 +255,10 @@ Par l'adresse seulement, inchangé : `cam`, `angle`, `zoom`, `campos`, `camtgt`,
   - aucune commande ne dépasse de l'écran en largeur ; pas de défilement horizontal ;
   - sur un profil tactile, chaque commande fait au moins 44 px ;
   - téléphone tenu droit : la page défile sous le doigt posé hors de la scène, et la scène reste à l'écran ;
-  - l'attribution est dans la page.
+  - l'attribution est dans la page ;
+  - #234 : vues « seul-exercice » (`isolation=cou-cercle&pointes=1`) et « comparer-exercice » (`isolation=talons`) :
+    aucune pastille de style, la barre écrit le nom de l'exercice ; dans les autres vues, la pastille du style et
+    aucun nom d'exercice. `VUES=` ne mesure que les vues nommées.
 
 ## Résultat mesuré
 

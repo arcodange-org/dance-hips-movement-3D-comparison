@@ -10,7 +10,7 @@ import { usePersistentState } from "../../hooks/usePersistentState";
 import { musicStyleOf } from "../../music/patterns";
 import { recordingTempo } from "../../music/recordings";
 import { STYLES } from "../../styles";
-import { ONGLETS, cinqActions, jeuHref, modeOf, ongletOf, quitterRalenti, type Onglet, type Ralenti, type Vue } from "../../page";
+import { ONGLETS, cinqActions, jeuHref, modeOf, ongletOf, quitterRalenti, type ExerciceJoue, type Onglet, type Ralenti, type Vue } from "../../page";
 import { IconeInfo, IconePartager } from "../jeu/icones";
 import APropos from "./APropos";
 import BarreLecture, { EtatPas, Tempo, cleDesPas } from "./BarreLecture";
@@ -25,6 +25,8 @@ export interface PageProps {
   etat: PageEtat;
   on: PageActions;
   son: PageSon;
+  /** #234 : l'exercice d'isolation joué (`isolation=`) ; il n'appartient à aucun style et n'est pas une figure. */
+  exercice?: ExerciceJoue | null;
   /** Mesures des deux rigs, relues par `App` quand « Poids sur chaque pied » est affiché. */
   mesures: Mesures;
   mesuresB: Mesures;
@@ -100,6 +102,7 @@ function Poids({ deux, noms, couleurs, a, b }: { deux: boolean; noms: [string, s
 
 export default function PagePrincipale(p: PageProps) {
   const { etat, on, son } = p;
+  const exercice = p.exercice ?? null;
   const { layout, clavier } = useHudLayout();
   const large = layout === "large", couche = layout === "couche", droit = layout === "droit";
   const hauteur = clavier ? "h-10" : "h-11";
@@ -176,20 +179,21 @@ export default function PagePrincipale(p: PageProps) {
           <div className={droit ? "contents" : "flex min-w-0 flex-1 flex-col"}>
             <section aria-label="Scène 3D" data-scene className={`relative overflow-hidden bg-[#0b1220] ${droit ? "sticky top-0 z-20 h-[clamp(240px,45dvh,420px)] shrink-0" : "min-h-0 flex-1"}`}>
               <div className="absolute inset-0">{p.scene}</div>
-              <span className={`${pastille} left-3`} style={{ background: styleA.color }}>{styleA.label}</span>
-              {comparer && <span className={`${pastille} right-3`} style={{ background: styleB.color }}>{styleB.label}</span>}
+              {/* #234 : un exercice n'appartient à aucun style : pas de pastille de style sur la scène. */}
+              {!exercice && <span className={`${pastille} left-3`} data-pastille-style style={{ background: styleA.color }}>{styleA.label}</span>}
+              {!exercice && comparer && <span className={`${pastille} right-3`} data-pastille-style style={{ background: styleB.color }}>{styleB.label}</span>}
               {etat.showAppui && <Poids deux={comparer || cle !== null} a={p.mesures} b={p.mesuresB}
-                noms={cle ? ["Guideur", "Suiveuse"] : [`Gauche · ${styleA.label}`, `Droite · ${styleB.label}`]} couleurs={[styleA.color, styleB.color]} />}
+                noms={cle ? ["Guideur", "Suiveuse"] : exercice ? ["Gauche", "Droite"] : [`Gauche · ${styleA.label}`, `Droite · ${styleB.label}`]} couleurs={[styleA.color, styleB.color]} />}
               {large && <div className="pointer-events-none absolute bottom-3 right-4 text-xs text-slate-400">
                 {clavier ? "Glisser pour tourner, molette pour zoomer" : "Glisser pour tourner, pincer pour zoomer"}
               </div>}
               {!large && <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-slate-950/90 px-3 py-1.5">
-                <EtatPas clock={p.clock} movement={etat.movement} cle={cle} compact />
+                <EtatPas clock={p.clock} movement={etat.movement} cle={cle} exercice={exercice} compact />
               </div>}
               {p.exporting && <p role="status" className="absolute inset-x-0 top-10 mx-auto w-fit rounded-md bg-slate-100 px-3 py-1 text-xs font-medium text-slate-950">Export de la vidéo en cours…</p>}
             </section>
             <fieldset disabled={p.exporting} className="m-0 min-w-0 shrink-0 border-0 p-0">
-              <BarreLecture clock={p.clock} disposition={layout} movement={etat.movement} cle={cle} playing={etat.playing} onPlaying={on.playing}
+              <BarreLecture clock={p.clock} disposition={layout} movement={etat.movement} cle={cle} exercice={exercice} playing={etat.playing} onPlaying={on.playing}
                 bpm={etat.bpm} onBpm={on.bpm} conseille={conseille} son={son} />
             </fieldset>
           </div>

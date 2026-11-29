@@ -84,6 +84,18 @@ Feature: Page principale : la scène toujours visible, les réglages dans un pan
     Then le pas "4 · D du guideur en face" se nomme "D du guideur en face"
     And le pas "5 · Marka" se nomme "Marka"
 
+  Scenario: Pendant un exercice d'isolation, la barre écrit l'exercice, ce qu'il fait et la vitesse jouée (#234)
+    Then l'exercice "cou-cercle" s'écrit "Le cercle de la tête", "Devant, à droite, derrière, à gauche"
+    And avec le miroir, l'exercice "cou-cercle" s'écrit "Le cercle de la tête", "Devant, à gauche, derrière, à droite"
+    And avec le miroir, l'exercice "bassin-cote" s'écrit "Le bassin glisse à droite, puis à gauche, le poids sur les deux pieds", ""
+    And l'exercice "talons" s'écrit "Les talons", "Monter sur la pointe des pieds, puis redescendre à plat"
+    And au battement 0, l'exercice "cou-cercle" se joue à "Deux temps par mouvement"
+    And au battement 8, l'exercice "cou-cercle" se joue à "Un temps par mouvement"
+    And au battement 16, l'exercice "cou-cercle" se joue à "Un demi-temps par mouvement"
+    And sur la pointe des pieds, au battement 0, l'exercice "bassin-huit" se joue à "Deux temps par mouvement, sur la pointe des pieds"
+    And sur la pointe des pieds, au battement 0, l'exercice "talons" se joue à "Deux temps par mouvement"
+    And chaque exercice a un nom, et chaque vitesse ses mots
+
   Scenario: Repère au centre : masqué, point ou boussole
     Then un repère affiché avec sa boussole se lit "boussole"
     And un repère affiché sans sa boussole se lit "point"
