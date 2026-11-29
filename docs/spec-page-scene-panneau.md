@@ -312,6 +312,10 @@ Aussi : `comparer-ordinateur.jpg`, `couple-sortie-tablette.jpg`, `seul-iphone14-
 `couple-sortie-iphone14-couche.jpg`, `couple-sortie-iphone-couche-onglets.jpg`, et dans Safari du simulateur
 `safari-couple-sortie-droit.jpg`, `safari-couple-sortie-droit-defile.jpg`, `safari-couple-sortie-couche.jpg`.
 
+Pendant un exercice (#234) : `avant-seul-exercice-ordinateur.jpg` (le site avant : « Kizomba », « Pas de base ») ;
+après, `seul-exercice-ordinateur.jpg`, `comparer-exercice-ordinateur.jpg`, `seul-exercice-iphone14-droit.jpg`,
+`seul-exercice-iphone-couche-onglets.jpg`.
+
 ## Hors périmètre
 
 - Les textes des transitions (`src/transitions.ts`), partagés avec le jeu, disaient encore « leader » et
