@@ -1,7 +1,7 @@
 import { HIP_WIDTH } from "./anatomy";
 import { SORTIE_GINGA_CAP, gingaWindow, type FigureFoot, type FigureFootPose, type FootPoint } from "./sortieGarcon";
 import { gaitStep } from "./gait";
-import { COUPLE_DZ, KNEE_ROOM, placementOffset, startCoupling, endCoupling, type CouplePlacement, type PlacementOffset } from "./placement";
+import { COUPLE_DZ, KNEE_ROOM, PAIR_LOWER, placementOffset, startCoupling, endCoupling, type CouplePlacement, type PlacementOffset } from "./placement";
 
 export type SortieFilleVariant = "hook" | "back";
 export const SORTIE_FILLE_BEATS = 5;
@@ -167,8 +167,10 @@ export function sampleSortieFille(beat: number, follower: boolean,
     // advancing G knee (quinconce, measured on the GLB).
     { foot: "R", target: { x: .07, z: firstFollowerZ }, body: { x: 0, z: firstFollowerZ * .7 } },
     { foot: "L", target: { x: secondFollowerX, z: back ? .13 : -.06 * touch }, body: { x: back ? .22 : .33 * secondFollowerX / .55, z: back ? -.005 : -.12 } },
-    // #105: her pelvis stops 3 cm in front of her D3 so that the upper thighs touch despite the stagger.
-    { foot: "R", target: approach, body: { x: mix(back ? .36 : .43, back ? .32 : .40, touch), z: approach.z + .03 + 2 * KNEE_ROOM } },
+    // #105: her pelvis stops 3 cm in front of her D3 so that the upper thighs touch despite the stagger. #230: the couple
+    // dances `PAIR_LOWER` lower, and her bent knee reaches about that much further forward: her pelvis stops that much
+    // further back, the thighs touching without pressing into each other (hook −4.4 mm, back −0.6 mm; −12 mm otherwise).
+    { foot: "R", target: approach, body: { x: mix(back ? .36 : .43, back ? .32 : .40, touch), z: approach.z + .03 + 2 * KNEE_ROOM + PAIR_LOWER } },
     // After her G4 the follower's pelvis stays 12 cm behind it and 6 cm towards her D (#105): over her
     // G, her pelvis drops between her crossed feet and her G knee meets the leader's (amplitude 2).
     { foot: "L", target: mark, body: { x: .22, z: returnZ - .12 },

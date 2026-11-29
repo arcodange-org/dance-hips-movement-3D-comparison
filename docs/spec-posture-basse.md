@@ -46,6 +46,11 @@ Ces points sont décidés par le propriétaire ; il ne reste rien à élire (le 
   ils reviennent côte à côte : semelles D à 3,0 cm, genoux D à 11,4 cm, bassin du guideur 6,1 cm derrière son D, aucun
   croisement d'os. Les pas gardent leur longueur ; allonger ceux de la suiveuse aurait cassé R8 et R22, reculer
   davantage le bassin du guideur ne rapprochait les genoux que de 2 cm.
+- **Dans la sortie fille, le bassin de la suiveuse s'arrête 6 cm plus en arrière** au-dessus de son D3 (`PAIR_LOWER`,
+  `src/sortieFille.ts`) : plus fléchi, son genou avance d'autant, et à l'arrivée D/D les cuisses droites ne se touchaient
+  plus, elles s'enfonçaient l'une dans l'autre (12 mm dans le crochet, 8 mm dans la variante en arrière ; le contact
+  demandé est entre 6 mm d'enfoncement et 3 mm d'écart). Corrigé : 4,4 mm dans le crochet, 0,6 mm en arrière, toujours
+  sur le haut des cuisses.
 
 ## Le niveau, élu le 28 novembre (#230)
 
