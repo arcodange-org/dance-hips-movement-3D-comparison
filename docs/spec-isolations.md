@@ -139,6 +139,9 @@ Amplitudes du modèle, élues moyennes (mesures de spec, jamais montrées au dan
 En couple (`mode=pair`) le paramètre est ignoré. Les bras sont relâchés le long du corps pendant un exercice (le cadre de
 danse est retiré).
 
+Sur la page principale (#234, [spec de la page](spec-page-scene-panneau.md#pendant-un-exercice-disolation-234)) : aucune
+pastille de style ; la barre de lecture écrit le nom de l'exercice, ce qu'il fait et la vitesse jouée.
+
 ## Moteur
 
 - `src/isolations.ts` (pur, sans three.js) : le catalogue `ISOLATIONS` (code, famille, nom en danseur), et

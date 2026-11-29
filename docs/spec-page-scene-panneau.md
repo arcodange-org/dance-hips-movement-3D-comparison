@@ -82,6 +82,22 @@ La disposition suit la taille de la fenêtre, par la même règle que le jeu (`h
   1 280 px de large, le tempo a sa propre rangée.
 - Son : un bouton. Ses réglages sont dans le tiroir « Son ».
 
+### Pendant un exercice d'isolation (#234)
+
+Un exercice (`isolation=`, [spec](spec-isolations.md), et `pointes=1`, [spec](spec-pointes-talons.md)) n'appartient à
+aucun style et n'est pas une figure :
+
+- aucune pastille de style sur la scène, ni à gauche ni à droite en comparaison ;
+- la barre de lecture garde le compte de 1 à 8 et écrit l'exercice : son nom (« Le cercle de la tête », « Les
+  talons »), puis, en disposition `large`, ce qu'il fait (« Devant, à droite, derrière, à gauche ») et la vitesse
+  jouée (« Deux temps par mouvement », « Un temps par mouvement », « Un demi-temps par mouvement »), suivie de « sur
+  la pointe des pieds » avec `pointes=1`. Au téléphone, le nom et la vitesse ;
+- avec `miroir=1`, la gauche et la droite sont échangées dans le texte comme dans le mouvement ;
+- la mesure du poids sur chaque pied, en comparaison, nomme « Gauche » et « Droite », sans style.
+
+Le texte vient du catalogue des exercices (`ISOLATIONS`, leur `nom` : le nom avant les deux-points, ce qu'il fait
+après) ; `exerciceAffiche(id, temps, réglages)` dans `src/page.ts` le compose. Hors exercice, rien ne change.
+
 ### Panneau
 
 1. **Style** : les six styles (« Zouk » pour « Zouk brésilien », dont le nom entier reste sur la scène). Dans
