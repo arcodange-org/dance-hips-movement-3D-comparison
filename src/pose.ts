@@ -18,7 +18,7 @@ import { sampleInserted, sampleTouched, type Touch } from "./insertion";
 import { samplePlacePaire, PLACE_PAIR_DZ } from "./placePaire";
 import { SORTIE_GARCON_PAIR_DZ } from "./sortieGarcon";
 import { SORTIE_FILLE_PAIR_DZ } from "./sortieFille";
-import { placementOffset, placementScale, PAIR_LOWER, type CouplePlacement } from "./placement";
+import { placementOffset, placementScale, PAIR_HINGE, PAIR_LOWER, type CouplePlacement } from "./placement";
 import { gaitStep, GAIT } from "./gait";
 import { isolationAt, isolationBeats, ISOLATION_KNEE, NECK_PIVOT, type IsolationId, type IsolationPose, type IsolationSettings } from "./isolations";
 import { TORSO_JOINTS } from "./rigJoints";
@@ -437,8 +437,10 @@ function kneeAngle(r: RigHandle, s: Side): number {
 }
 
 /** #51: tilt the spine towards the partner until this dancer's plexus marker reaches the middle of the
- * couple (minus half the contact gap). Both partners do the same, so their plexus markers meet. */
-function leanTowards(r: RigHandle, partner: { x: number; z: number }): void {
+ * couple (minus half the contact gap). Both partners do the same, so their plexus markers meet.
+ * #230: `sit` (rad) is the forward tilt the couple already takes by sitting back (`PAIR_HINGE`): the lean keeps its own
+ * room above it. */
+function leanTowards(r: RigHandle, partner: { x: number; z: number }, sit = 0): void {
   const outer = r.root.parent!;
   const spine = r.spine as THREE.Object3D, chest = r.chest as THREE.Object3D;
   const marker = (): THREE.Vector3 => {
@@ -461,7 +463,7 @@ function leanTowards(r: RigHandle, partner: { x: number; z: number }): void {
       const t = Math.max(0, Math.min(1, (missing - PLEXUS.open) / PLEXUS.fade)); fadeOut = 1 - t * t * (3 - 2 * t);
       // Style posture first: a style already leaning forward (suave) keeps less room for the lean.
       const trunk = r.head.getWorldPosition(new THREE.Vector3()).sub(r.pelvis.getWorldPosition(new THREE.Vector3()));
-      fadeOut = Math.min(fadeOut, Math.max(0, PLEXUS.maxTrunk - trunk.angleTo(new THREE.Vector3(0, 1, 0))) / PLEXUS.maxLean);
+      fadeOut = Math.min(fadeOut, Math.max(0, PLEXUS.maxTrunk + sit - trunk.angleTo(new THREE.Vector3(0, 1, 0))) / PLEXUS.maxLean);
     }
     const pivot = outer.worldToLocal(spine.getWorldPosition(new THREE.Vector3()));
     const arm = Math.max(0.1, plexus.distanceTo(pivot));
@@ -934,6 +936,22 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     r.spine.rotation.z += r.isoLean.side; r.chest.rotation.z -= r.isoLean.side;
     r.spine.rotation.x -= r.isoLean.fore; r.chest.rotation.x += r.isoLean.fore;
   }
+  // #230 (owner, 30 Nov. 2026): the couple sits back, the pelvis tipping forward on the hip joints and the trunk with it,
+  // after the upper trunk's own compensation of the pelvis (`PAIR_HINGE`), towards the partner (without the plexus option
+  // the partner stands ahead in the dancer's frame). The pelvis takes the part along the root's forward, added to its pitch
+  // like the guide mode's residual at a junction (`pelvisOffset`), so that the two add up exactly; the sideways part (the
+  // partner off the root's forward: in the quarter turn the hips turn away and the chest still comes in) tips the trunk
+  // only (`torso`), about the same axis of the root's frame.
+  const torso = r.torso as THREE.Object3D | undefined;
+  torso?.quaternion.identity();
+  if (figure) {
+    const dx = partnerRoot ? partnerRoot.x - r.root.position.x : 0, dz = partnerRoot ? partnerRoot.z - r.root.position.z : 1;
+    const d = Math.hypot(dx, dz) || 1, ax = dz / d, az = -dx / d, yaw = r.root.rotation.y;
+    // The axis (up × towards the partner) in the root's frame (the root only turns about the vertical).
+    r.pelvis.rotation.x += PAIR_HINGE * (ax * Math.cos(yaw) - az * Math.sin(yaw));
+    const side = PAIR_HINGE * (ax * Math.sin(yaw) + az * Math.cos(yaw));
+    torso?.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1).applyQuaternion(r.pelvis.quaternion.clone().invert()), side);
+  }
   const se = figure ? 0 : sortieEnv(beat, o);
   if (se > 0) r.chest.rotation.y -= 0.22 * se * o.amp;
   // #51: with plexus contact the chest turns towards the partner (contraposition share) instead of
@@ -965,7 +983,7 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   // #206: the arms hang during an exercise (no dance frame).
   applyDanceFrame(r, o.cadre && !iso);
   if (o.follower) applyFollowerFrame(r, o.cadre);
-  if (partnerRoot) leanTowards(r, partnerRoot);
+  if (partnerRoot) leanTowards(r, partnerRoot, figure ? PAIR_HINGE : 0);
   const activeIK = !!iso || !!figure || o.plant || o.travel > 0 || o.quarts || o.ida || o.corridinho;
   const footOrientations = {} as Record<Side, THREE.Quaternion>;
   // Height of the ankle that bounds the pelvis height (the ankle target itself, except in a rolled walk).

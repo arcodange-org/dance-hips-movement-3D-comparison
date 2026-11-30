@@ -76,7 +76,7 @@ Suave seul, sur place : deux temps par côté, sans rebond (#200, R44, [spec](do
 Jamais de jambe tendue (#203, R43, [spec](docs/spec-flexion-minimale.md)) : 30° de flexion au moins (`KNEE_FLOOR_ELECTED`, élu le 24 novembre) ;
 le couple se tient plus loin (`COUPLE_DZ`, `KNEE_ROOM`, `src/placement.ts`) ; croisements d'os en couple : `scripts/sonde_croisements_couple.mjs` (hors `npm test`, `REGLAGE` pour essayer un réglage).
 Posture du couple (#230, #231) : [spec](docs/spec-posture-basse.md) ; sans rebond, le bassin tenu au niveau du pas de base (`holdLevel`, `PAIR_HOLD` de `src/placement.ts`)
-dans le pas de base, la marche, l'ida e volta et le quart ; le couple 6 cm plus bas (`PAIR_LOWER`, élu le 28 novembre) ; le guideur pieds à plat ; les talons de la suiveuse abandonnés.
+dans le pas de base, la marche, l'ida e volta et le quart ; le couple 6 cm plus bas (`PAIR_LOWER`, élu le 28 novembre), écarté (`COUPLE_DZ` 0,29), assis en arrière, le bassin basculé vers le partenaire et la poitrine avec lui (`PAIR_HINGE`, choisi le 30 novembre, R4) ; le guideur pieds à plat ; les talons de la suiveuse abandonnés.
 Transfert de poids continu (#167, R34 : ni saccade, ni téléportation, ni relais soudain) : [spec](docs/spec-transfert-continu.md) ;
 `scripts/test_saccades.mjs` mesure, dans des séances du mode jeu, les à-coups du bassin de chaque figure et le passage d'un côté
 à l'autre ; l'état est enregistré (`scripts/fixtures/saccades.json`, cliquet ; `WRITE=1` après un changement voulu).

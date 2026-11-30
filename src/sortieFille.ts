@@ -1,6 +1,6 @@
 import { HIP_WIDTH } from "./anatomy";
 import { SORTIE_GINGA_CAP, gingaWindow, type FigureFoot, type FigureFootPose, type FootPoint } from "./sortieGarcon";
-import { gaitStep } from "./gait";
+import { gaitStep, GAIT } from "./gait";
 import { COUPLE_DZ, KNEE_ROOM, PAIR_LOWER, placementOffset, startCoupling, endCoupling, type CouplePlacement, type PlacementOffset } from "./placement";
 
 export type SortieFilleVariant = "hook" | "back";
@@ -229,7 +229,11 @@ export function sampleSortieFille(beat: number, follower: boolean,
   const closeStart = Math.min(1, Math.hypot(o.x, o.z) / 0.05);
   // #88: the follower never leaves before the leader: her G2 waits for his hook (it used to open the way
   // first, sortieFilleHookLead earlier).
-  const delay = action.delay ?? (index === 1 ? sortieFilleHookLead(o) : 0);
+  // #231: the leader's feet stay flat, his G1 rises without a push-off of the heel and leaves the floor at the end of its
+  // push (`GAIT.push` of his flight, cut to the first steps' roll); her D1, whose flight is shorter, waited no more for it:
+  // she started her heel and left the floor before him (R24). She now starts as he leaves, and lands as before.
+  const leaderLift = GAIT.push * SORTIE_FILLE_FIRST_ROLL * .68;
+  const delay = action.delay ?? (index === 1 ? sortieFilleHookLead(o) : follower && index === 0 ? leaderLift : 0);
   // #88: synced with his hook, her G2 lands sooner to open the way in time.
   // #105: her D1 lands sooner too (it clears the leader's G1, R24 kept: it leaves with it), and the
   // leader's G5 marka is placed before her D5 marka joins it in the neutral quinconce.

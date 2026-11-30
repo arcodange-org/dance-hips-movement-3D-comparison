@@ -85,3 +85,11 @@ export const PAIR_HOLD = { dip: -0.03, soft: 0.01 };
 /** #230 (owner, 28 Nov. 2026, chosen among 4, 6 and 8 cm): the couple dances this much lower (m) in all its figures, the
  * knees bending more under the same floor (R43); it gives the held figures their reach when the steps are long. */
 export const PAIR_LOWER = -0.06;
+/** #230 (owner, 30 Nov. 2026: lower by sitting back, the chest coming back towards the partner): in its pair figures each
+ * dancer's pelvis tips forward on the hip joints by this much (rad), the trunk with it: the seat goes back, the chest comes
+ * forward, the legs stay where they were (the hip joints do not move, the knees stay clear of the partner's). The plexus
+ * lean (`PLEXUS`, src/pose.ts) keeps its own room on top. Moving the pelvis itself back instead brought the bent knees
+ * back by only about 0.6 cm per cm, the chests parting by 1 cm for each: 4 cm back cost about 10° more lean for the same
+ * plexus (measured on the GLB). 0.13 (7.4°): at 0.12 the thigh, turning a little on itself with the pelvis, brushed the
+ * partner's kneecap in the double (tarraxinha, one sample, within a millimetre); 0.10 to 0.14 otherwise alike. */
+export const PAIR_HINGE = 0.13;

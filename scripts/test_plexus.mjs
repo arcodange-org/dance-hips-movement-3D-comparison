@@ -26,11 +26,13 @@ const cases = [
   // contact; the reference spacing (tests only, feet facing feet) keeps the pelvises 48 cm apart, and the trunk, at
   // its largest lean, leaves the chests 13 to 16 cm apart (guards only).
   // #208: the first step goes forward and back without a pivot while the feet already take the quarter's places: in
-  // the reference spacing the chests part sideways up to 20 cm at the first landing (8 cm in the quinconce).
-  ['quarts paire', api.QUARTS_PAIR_DZ, 16, { movement: 'quarts', quarts: true, quartsPaire: true }, { quinconce: .11, reference: .21 }],
+  // the reference spacing the chests part sideways up to 20 cm at the first landing (8 cm in the quinconce). #230: the
+  // couple 6 cm lower stands 5 cm further apart (30 cm at that landing), and sitting back brings the chests in (22 cm).
+  ['quarts paire', api.QUARTS_PAIR_DZ, 16, { movement: 'quarts', quarts: true, quartsPaire: true }, { quinconce: .11, reference: .225 }],
   // #54: the couple travels as a block (pelvises together): the plexus contact holds in quinconce
-  // (owner's indicator, 6 cm). The reference spacing keeps the pelvises apart (guard only).
-  ['ida paire', api.IDA_PAIR_DZ, 8, { movement: 'ida', ida: true, idaPaire: true }, { quinconce: .06, reference: .145 }],
+  // (owner's indicator, 6 cm). The reference spacing keeps the pelvises apart (guard only; #230: 25 cm with the couple
+  // standing 5 cm further apart, 17.3 cm sitting back).
+  ['ida paire', api.IDA_PAIR_DZ, 8, { movement: 'ida', ida: true, idaPaire: true }, { quinconce: .06, reference: .175 }],
   ['sortieF hook', api.SORTIE_FILLE_PAIR_DZ, 5, { movement: 'sortieF', sortieFilleVariant: 'hook' }, .41],
   ['sortieF back', api.SORTIE_FILLE_PAIR_DZ, 5, { movement: 'sortieF', sortieFilleVariant: 'back' }, .41],
 ];
@@ -64,10 +66,10 @@ console.log('PASS plexus-to-plexus lean with contraposition (measured state guar
 // interprétées (on dirait des lutteurs de sumo) ». Dancers, not wrestlers: with the plexus contact the
 // trunk leans at most 8° from the vertical (style posture included) and the chest turns at most 18°
 // against the pelvis, in every pair figure (six styles but kompa, which dances neither sorties nor
-// quarts; quinconce and reference).
+// quarts; quinconce and reference). #230 (owner, 30 Nov. 2026: lower by sitting back, the chest coming back towards the
+// partner): the couple's trunk tips forward with the pelvis by `PAIR_HINGE`, and the lean keeps those 8° above it.
 {
   const vertical = new THREE.Vector3(0, 1, 0);
-  const yawOf = q => new THREE.Euler().setFromQuaternion(q, 'YXZ').y;
   let lean = 0, twist = 0, where = '';
   for (const placement of ['quinconce', 'reference']) for (const [label, dz, beats, options] of cases)
     for (const styleKey of Object.keys(api.STYLES).filter(k => k !== 'kompa')) {
@@ -76,16 +78,20 @@ console.log('PASS plexus-to-plexus lean with contraposition (measured state guar
         pair.forEach((f, i) => api.applyPose(f.r, f.model, beat, { ...options, embrace: true, follower: !!i, placement, styleKey, amp: 1, plexus: true, contraposition: 1 }));
         for (const f of pair) {
           const trunk = world(f, 'head').sub(world(f, 'pelvis')).angleTo(vertical);
-          const d = yawOf(f.r.chest.getWorldQuaternion(new THREE.Quaternion())) - yawOf(f.r.pelvis.getWorldQuaternion(new THREE.Quaternion()));
+          // The chest's turn about the trunk's own axis, relative to the pelvis (twist of their relative rotation; #230: the
+          // couple tips forward, and the yaws of two bodies tipped differently differ by up to half a degree without any
+          // twist between them).
+          const rel = f.r.pelvis.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(f.r.chest.getWorldQuaternion(new THREE.Quaternion()));
+          const d = 2 * Math.atan2(rel.y, rel.w);
           const t = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
           if (trunk > lean) { lean = trunk; where = `${label} ${placement} ${styleKey} ${beat}`; }
           twist = Math.max(twist, t);
         }
       }
     }
-  assert(lean <= 8 * Math.PI / 180, `trunk lean ${(lean * 180 / Math.PI).toFixed(1)}° (${where})`);
+  assert(lean <= 8 * Math.PI / 180 + api.PAIR_HINGE, `trunk lean ${(lean * 180 / Math.PI).toFixed(1)}° (${where})`);
   assert(twist <= 18 * Math.PI / 180, `chest twist ${(twist * 180 / Math.PI).toFixed(1)}°`);
-  console.log(`PASS danseurs, pas lutteurs : tronc au plus ${(lean * 180 / Math.PI).toFixed(1)}° de la verticale, buste au plus ${(twist * 180 / Math.PI).toFixed(1)}° contre le bassin`);
+  console.log(`PASS danseurs, pas lutteurs : tronc au plus ${(lean * 180 / Math.PI).toFixed(1)}° de la verticale (assis : ${(api.PAIR_HINGE * 180 / Math.PI).toFixed(1)}° plus 8°), buste au plus ${(twist * 180 / Math.PI).toFixed(1)}° contre le bassin`);
 }
 
 // The app enables the plexus contact whenever a placement is set: the figure runners (GLB poses,

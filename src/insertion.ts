@@ -53,8 +53,9 @@ export const TOUCH_BEATS = 2;
  * step (half a beat), the quarter turn's second step (the couple is turning). */
 export const TOUCH_POSITIONS: Record<string, Touch[]> = {
   avance: [{ at: 0, side: "L", back: false }, { at: 1, side: "R", back: false }],
-  // D backwards: a lower foot (at the ida's full lift the two kneecaps meet in suave at amplitude 2).
-  recule: [{ at: 0, side: "L", back: true }, { at: 1, side: "R", back: true, lift: 0.5 }],
+  // D backwards: a lower foot (at the ida's full lift the two kneecaps meet in suave at amplitude 2). #230: and 2 cm to his
+  // right (the couple lower and further apart, his right femur brushed hers as his foot came back, suave).
+  recule: [{ at: 0, side: "L", back: true }, { at: 1, side: "R", back: true, lift: 0.5, aside: -0.02 }],
   double: [{ at: 0, side: "L", back: false }],
   quart: [{ at: 0, side: "L", back: false }],
   // G1: a lower foot (as a virgula, at full lift, the kneecaps meet in semba at amplitude 2).

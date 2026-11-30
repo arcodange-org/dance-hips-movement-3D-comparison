@@ -85,8 +85,11 @@ export function sampleMarchePaire(beat: number, follower: boolean, rest: Record<
     const ahead = dir > 0;
     const gait = gaitStep(raw, { x: 0, z: dir * m.step }, 0, ahead ? m.forwardRoll : m.backRoll);
     const n = neutral[side];
-    // A moving left foot opens a little to its left (outer lane in quinconce), as in the ida e volta.
-    const open = side === "L" && raw > 0 && raw < 1 ? m.aside * smooth(raw / 0.25) * (1 - smooth((raw - 0.75) / 0.25)) : 0;
+    // A moving left foot opens a little to its left (outer lane in quinconce), as in the ida e volta. #230: when the leader
+    // walks back, the follower's right foot, coming forward past his planted right foot, opens as much to her right: the
+    // couple lower and further apart, the two bent right knees brushed as they passed (femurs within a millimetre).
+    const outward = side === "L" ? 1 : follower && kind === "recule" ? -1 : 0;
+    const open = outward * (raw > 0 && raw < 1 ? m.aside * smooth(raw / 0.25) * (1 - smooth((raw - 0.75) / 0.25)) : 0);
     moved[side] = dir * m.step * gait.progress;
     feet[side] = { x: n.x + open, z: n.z + moved[side], yaw: 0, lift: gait.lift, pitch: gait.pitch, pivot: gait.pivot };
     const onto = smooth((b - w.weightFrom) / (w.weightEnd - w.weightFrom));
