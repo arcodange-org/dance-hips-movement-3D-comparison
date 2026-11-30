@@ -3,8 +3,8 @@
     "base": {
       "leader": {
         "vertical": {
-          "cm": 0.5,
-          "temps": 2.75
+          "cm": 0,
+          "temps": -0.19
         },
         "horizontal": {
           "cm": 1.2,
@@ -13,8 +13,8 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 0.5,
-          "temps": 1.13
+          "cm": 0,
+          "temps": 0.06
         },
         "horizontal": {
           "cm": 1.2,
@@ -25,18 +25,18 @@
     "ida": {
       "leader": {
         "vertical": {
-          "cm": 1.1,
-          "temps": 5.19
+          "cm": 0.1,
+          "temps": 0.44
         },
         "horizontal": {
           "cm": 3.5,
-          "temps": 7.06
+          "temps": 5.06
         }
       },
       "suiveur": {
         "vertical": {
-          "cm": 1.2,
-          "temps": 3.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 4.2,
@@ -47,18 +47,18 @@
     "idaD": {
       "leader": {
         "vertical": {
-          "cm": 1.1,
-          "temps": 1.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 3.5,
-          "temps": 3.06
+          "temps": 1.06
         }
       },
       "suiveur": {
         "vertical": {
-          "cm": 1.2,
-          "temps": 7.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 4.2,
@@ -69,18 +69,18 @@
     "idaArr": {
       "leader": {
         "vertical": {
-          "cm": 1.1,
-          "temps": 3.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 3.5,
-          "temps": 5.06
+          "temps": 3.06
         }
       },
       "suiveur": {
         "vertical": {
-          "cm": 1.2,
-          "temps": 1.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 4.2,
@@ -91,8 +91,8 @@
     "idaArrD": {
       "leader": {
         "vertical": {
-          "cm": 1.1,
-          "temps": 7.19
+          "cm": 0.1,
+          "temps": 8.44
         },
         "horizontal": {
           "cm": 3.5,
@@ -101,8 +101,8 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 1.2,
-          "temps": 5.19
+          "cm": 0.1,
+          "temps": 0.44
         },
         "horizontal": {
           "cm": 4.2,
@@ -113,22 +113,22 @@
     "quart": {
       "leader": {
         "vertical": {
-          "cm": 1.6,
-          "temps": 1.56
+          "cm": 0.1,
+          "temps": 0.44
         },
         "horizontal": {
-          "cm": 9.8,
-          "temps": 1.63
+          "cm": 8.7,
+          "temps": 1.69
         }
       },
       "suiveur": {
         "vertical": {
-          "cm": 3.2,
-          "temps": 1.06
+          "cm": 0.1,
+          "temps": 2.44
         },
         "horizontal": {
-          "cm": 8.7,
-          "temps": 1.66
+          "cm": 9.4,
+          "temps": 1.63
         }
       }
     },
@@ -157,8 +157,8 @@
     "sortieF": {
       "leader": {
         "vertical": {
-          "cm": 2.2,
-          "temps": 2.59
+          "cm": 2,
+          "temps": 4
         },
         "horizontal": {
           "cm": 7.6,
@@ -167,20 +167,20 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 10.6,
+          "cm": 10.8,
           "temps": 1.31
         },
         "horizontal": {
-          "cm": 8.5,
-          "temps": 1.47
+          "cm": 8.6,
+          "temps": 2.66
         }
       }
     },
     "avance": {
       "leader": {
         "vertical": {
-          "cm": 0.6,
-          "temps": 2.63
+          "cm": 0.1,
+          "temps": 0.44
         },
         "horizontal": {
           "cm": 2.7,
@@ -189,8 +189,8 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 1.1,
-          "temps": 1.03
+          "cm": 0.1,
+          "temps": 2.44
         },
         "horizontal": {
           "cm": 2.7,
@@ -201,8 +201,8 @@
     "recule": {
       "leader": {
         "vertical": {
-          "cm": 2.1,
-          "temps": 1.09
+          "cm": 0.1,
+          "temps": 2.44
         },
         "horizontal": {
           "cm": 3.1,
@@ -211,8 +211,8 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 0.9,
-          "temps": 0.16
+          "cm": 0.1,
+          "temps": 2.44
         },
         "horizontal": {
           "cm": 3.1,
@@ -223,8 +223,8 @@
     "double": {
       "leader": {
         "vertical": {
-          "cm": 0.6,
-          "temps": 0.09
+          "cm": 0.1,
+          "temps": 0.44
         },
         "horizontal": {
           "cm": 5.7,
@@ -233,7 +233,7 @@
       },
       "suiveur": {
         "vertical": {
-          "cm": 0.7,
+          "cm": 0.1,
           "temps": 0.47
         },
         "horizontal": {

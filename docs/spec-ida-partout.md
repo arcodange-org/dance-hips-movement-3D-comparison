@@ -234,6 +234,12 @@ Limites : la suiveuse fait toujours le miroir avec le pied opposé, y compris qu
 (deux questions en attente, dont celle de l'issue #86). L'aller-retour part droit devant ou droit derrière, pas dans la diagonale du pas. Ces tests ne
 valident pas la chorégraphie.
 
+## Le couple plus bas (#230, 30 novembre)
+
+Le couple 6 cm plus bas et plus écarté ([posture basse](spec-posture-basse.md)) : l'aller-retour du D du guideur dans la
+marche arrière (`recule`, position 1) se fait 2 cm à sa droite (`aside`) ; au retour, son fémur D frôlait celui de la
+suiveuse (suave, amplitudes 0,5 et 1).
+
 ## Hors périmètre
 
 - Un aller-retour de côté pour un pas de côté (la règle parle des pieds qui avancent ou reculent).

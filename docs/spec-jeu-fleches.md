@@ -81,6 +81,13 @@ suivant est une commande à part.
 `?mode=pair&guidage=1&demo=fleches` : avancer, double et marka, reculer, puis ida e volta en arrière
 d'abord, jambe droite (vue du guideur, avec les muscles) : [GIF](gifs/jeu-fleches.gif).
 
+## Le couple plus bas (#230, 30 novembre)
+
+Le couple 6 cm plus bas et plus écarté ([posture basse](spec-posture-basse.md)) : quand le guideur recule, le pied D de
+la suiveuse, qui avance à côté du pied D posé du guideur, s'écarte de 2 cm vers sa droite pendant son vol (comme le pied G
+de chacun, `aside`) et revient dans son couloir en se posant. Sans cet écart, les deux genoux D fléchis se frôlaient en se
+croisant (fémurs à moins d'un millimètre, kizomba avec le ginga ample, suave).
+
 ## Hors périmètre
 
 - Marche continue sans fermer les pas (le pied porteur passe d'un segment à l'autre).

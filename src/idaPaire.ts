@@ -5,7 +5,7 @@
  * GLB coordinates: left +x, forward +z. Every position is in the dancer's own outer frame (the root
  * starts at the placement offset); the follower's frame faces the leader's, 2·IDA_PAIR_DZ away. */
 import { gaitStep, GAIT } from "./gait";
-import { COUPLE_DZ, placementOffset, type CouplePlacement, type PlacementOffset } from "./placement";
+import { COUPLE_DZ, placementOffset, PAIR_HOLD, type CouplePlacement, type PlacementOffset } from "./placement";
 import { idaContra, idaEVoltaStep } from "./styles";
 import { SORTIE_FILLE_VIRGULA } from "./sortieFille";
 import type { FigureFoot, FigureFootPose, FootPoint } from "./sortieGarcon";
@@ -232,7 +232,7 @@ export function sampleIdaPaire(beat: number, follower: boolean, rest: Record<Fig
     gingaSway: (follower && IDA_GINGA.mode !== "own" ? -1 : 1) * IDA_GINGA.sway,
     loadR, loadL: 1 - loadR, support: (loadR >= 0.5 ? "R" : "L") as FigureFoot, transfer, cyclic: true as const,
     coupling: IDA_GINGA.mode === "own" ? 0 : IDA_PAIR.coupling * Math.min(1, Math.hypot(o.x, o.z) / 0.05),
-    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway,
+    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway, holdLevel: PAIR_HOLD, // #230: the height of the basic step
     // #163: the ida e volta takes the bounce of the largest setting, except around its cycle beat 5.
     gingaCap: { sway: 1, bounce: IDA_GINGA_BOUNCE.cap },
     gingaCapRoom: { sway: 1, bounce: 1 - smooth((p - W[0]) / (W[1] - W[0])) * (1 - smooth((p - W[2]) / (W[3] - W[2]))) } };

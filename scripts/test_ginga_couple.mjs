@@ -1,6 +1,6 @@
 // #157 — the ginga seen in the couple dance (docs/spec-ginga-couple.md), on the real GLB, in the game
 // mode's configuration: the style's phase on the support transfers in every figure, the hip sway towards
-// the support, the small bounce on each beat, and no leg-bone crossing. PROBE=1 counts the violations
+// the support, no bounce (#230: one height in the basic step), and no leg-bone crossing. PROBE=1 counts the violations
 // instead of failing on the first one; GINGA=discret,marque,ample chooses the settings checked in full.
 import assert from "node:assert/strict";
 import { buildSync } from "esbuild";
@@ -36,9 +36,10 @@ const pose = (pair, kind, beat, ginga, styleKey, amp = 1) => pair.forEach((f, i)
 
 // 1. The setting by default, and what each setting is.
 assert.equal(api.GUIDE_GINGA.sans, null);
-for (const [a, b] of [['discret', 'marque'], ['marque', 'ample']]) assert.ok(api.GUIDE_GINGA[a].sway < api.GUIDE_GINGA[b].sway && api.GUIDE_GINGA[a].bounce < api.GUIDE_GINGA[b].bounce, `${a} < ${b}`);
+// #230 (owner, 28 Nov. 2026): no bounce any more; the settings differ by their sway.
+for (const [a, b] of [['discret', 'marque'], ['marque', 'ample']]) assert.ok(api.GUIDE_GINGA[a].sway < api.GUIDE_GINGA[b].sway && api.GUIDE_GINGA[a].bounce === 0 && api.GUIDE_GINGA[b].bounce === 0, `${a} < ${b}`);
 const DEFAULT = api.GUIDE_GINGA_DEFAULT, G = api.GUIDE_GINGA[DEFAULT];
-assert.ok(G && G.sway > 0 && G.bounce > 0, 'the game dances with the ginga by default');
+assert.ok(G && G.sway > 0 && G.bounce === 0, 'the game dances with the ginga by default, without bounce');
 // #163 (owner, on `marque` seen in the couple: « Trop discret. »): the default is the largest calibrated one.
 assert.equal(DEFAULT, 'ample');
 for (const name of Object.keys(api.GUIDE_GINGA)) if (api.GUIDE_GINGA[name]) assert.ok(api.GUIDE_GINGA[name].sway <= G.sway && api.GUIDE_GINGA[name].bounce <= G.bounce, `${name} is not larger than the default`);
@@ -46,8 +47,6 @@ for (const name of Object.keys(api.GUIDE_GINGA)) if (api.GUIDE_GINGA[name]) asse
 const F0 = fixture(api), REST = { L: F0.model.legs.L.rest, R: F0.model.legs.R.rest };
 const STANCE = (F0.model.legs.L.hipX - REST.L.x + REST.R.x - F0.model.legs.R.hipX) / 2;
 const figureSample = (kind, t) => api.sampleKind(kind, t, false, { rest: REST, stance: STANCE, placement: 'quinconce', amp: 1 });
-// What a setting becomes in a figure at a beat: held to the figure's cap, less the room it leaves above it.
-const heldTo = (value, cap, room) => (cap === undefined || value <= cap ? value : cap + (value - cap) * room);
 
 // 2. Phase (R13): read on the leader's loads; on a support it is that support's (left 0.5, right 1.5,
 // modulo 2), it never jumps, and a completed transfer moves it on by one beat.
@@ -111,7 +110,7 @@ const heldTo = (value, cap, room) => (cap === undefined || value <= cap ? value 
 }
 
 // 3. What one sees (GLB, default setting): the hips sway in every figure, towards the support, the
-// follower more than the leader (R14); the bounce is lowest on the beat, the same for both dancers; without
+// follower more than the leader (R14); no bounce (#230): the basic step keeps one height; without
 // the ginga the walks, the quarter turn and the sorties have no lateral sway at all.
 {
   const range = a => Math.max(...a) - Math.min(...a);
@@ -139,33 +138,25 @@ const heldTo = (value, cap, room) => (cap === undefined || value <= cap ? value 
     }
   }
   const cm = v => (v * 100).toFixed(1);
-  // The bounce: pelvis height with and without the ginga's bounce, the sway being the same.
-  let low = 0, high = 0, samples = 0;
-  for (const styleKey of Object.keys(api.STYLES).filter(s => !process.env.STYLE || s === process.env.STYLE)) for (const kind of ['base', 'avance', ...(api.guideFiguresFor(styleKey).includes('sortieG') ? ['sortieG', 'quart', 'ida'] : [])]) {
-    const pair = couple(), still = couple(), only = { ...G, bounce: 0 };
-    for (let beat = 0; beat <= beatsOf(kind) - 1; beat += 0.5) {
-      pair.forEach((f, i) => api.applyPose(f.r, f.model, beat, options(kind, i, DEFAULT, styleKey, 1)));
-      still.forEach((f, i) => api.applyPose(f.r, f.model, beat, { ...options(kind, i, DEFAULT, styleKey, 1), ginga: only }));
-      const drop = pair.map((f, i) => still[i].r.root.position.y - f.r.root.position.y);
-      check(Math.abs(drop[0] - drop[1]) < 1e-9, `${styleKey} ${kind}: both dancers bounce together at ${beat}`);
-      const onBeat = Math.abs(beat - Math.round(beat)) < 1e-9;
-      // The quarter turn leaves no vertical room while the legs cross (its beat 1): no bounce there.
-      const crossing = kind === 'quart' && beat > 0.5 && beat < 1.7;
-      // A capped figure (the sorties) holds the bounce to its cap, less the room it leaves at this beat.
-      const figure = kind === 'base' ? null : figureSample(kind, beat);
-      const held = figure ? heldTo(G.bounce, figure.gingaCap?.bounce, figure.gingaCapRoom?.bounce ?? 0) * (figure.gingaRoom?.bounce ?? 1) : G.bounce;
-      if (!crossing) check(Math.abs(drop[0] - (onBeat ? held : 0)) < 1e-9, `${styleKey} ${kind}: bounce ${drop[0]} at ${beat} (${held} expected)`);
-      else check(drop[0] > -1e-9 && drop[0] < G.bounce + 1e-9, `${styleKey} ${kind}: bounce ${drop[0]} at ${beat}`);
-      if (onBeat) low += drop[0]; else high += drop[0];
+  // #230 (owner, 28 Nov. 2026): no bounce. In the basic step each dancer's pelvis keeps one height, the same for both.
+  let flat = 0, samples = 0;
+  for (const styleKey of Object.keys(api.STYLES).filter(s => !process.env.STYLE || s === process.env.STYLE)) {
+    const pair = couple(), ys = [[], []];
+    for (let beat = 0; beat <= beatsOf('base') + 1e-9; beat += 1 / 16) {
+      pose(pair, 'base', beat, DEFAULT, styleKey);
+      pair.forEach((f, i) => ys[i].push(f.r.root.position.y));
       samples++;
     }
+    ys.forEach((y, i) => check(range(y) < 0.005, `${styleKey} base: the ${i ? 'follower' : 'leader'}'s pelvis height varies by ${range(y)}`));
+    check(Math.abs(Math.min(...ys[0]) - Math.min(...ys[1])) < 1e-3, `${styleKey} base: both dancers at the same level`);
+    flat = Math.max(flat, ...ys.map(range));
   }
   // #163: in the open part of the sortie garçon the default sways and bounces more than the cap allows.
   const open = ginga => { const pair = couple(), xs = [[], []]; for (let beat = 0.8; beat <= 2.9; beat += 1 / 16) { pose(pair, 'sortieG', beat, ginga, 'kizomba'); pair.forEach((f, i) => xs[i].push(f.r.pelvis.position.x)); } return xs.map(range); };
   const capped = open('marque'), wide = open(DEFAULT);
   check(wide[0] > 1.3 * capped[0] && wide[1] > 1.3 * capped[1], `sortie garçon, open part: sway ${wide} with the default, ${capped} at the cap`);
   console.log(`PASS sortie garçon, partie ouverte (temps 0,8 à 2,9) : balancement de ${cm(wide[0])} et ${cm(wide[1])} cm avec le réglage par défaut, ${cm(capped[0])} et ${cm(capped[1])} cm au plafond`);
-  console.log(`PASS ginga visible (réglage ${DEFAULT}) : balancement du bassin de ${cm(Math.min(...rows.map(r => r[0])))} à ${cm(Math.max(...rows.map(r => r[1])))} cm dans la marche, le quart de tour et les sorties en kizomba et en semba (0 sans le ginga), suiveur plus que leader ; rebond de ${(G.bounce * 1000).toFixed(0)} mm, au plus bas sur le temps, commun aux deux danseurs (${samples} poses, six styles)`);
+  console.log(`PASS ginga visible (réglage ${DEFAULT}) : balancement du bassin de ${cm(Math.min(...rows.map(r => r[0])))} à ${cm(Math.max(...rows.map(r => r[1])))} cm dans la marche, le quart de tour et les sorties en kizomba et en semba (0 sans le ginga), suiveur plus que leader ; sans rebond : au pas de base, le bassin garde sa hauteur à ${(flat * 1000).toFixed(0)} mm près, au même niveau pour les deux danseurs (${samples} poses, six styles)`);
 }
 
 // 4. GLB: every figure danced whole with the ginga, at the amplitude of the game mode (1, where it is

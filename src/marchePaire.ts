@@ -7,7 +7,7 @@
  * GLB coordinates: left +x, forward +z, in the dancer's own outer frame (as src/idaPaire.ts). */
 import { gaitStep } from "./gait";
 import { idaNeutral, IDA_PAIR, IDA_PAIR_DZ, IDA_PAIR_SYNC } from "./idaPaire";
-import { placementOffset, type CouplePlacement, type PlacementOffset } from "./placement";
+import { placementOffset, PAIR_HOLD, type CouplePlacement, type PlacementOffset } from "./placement";
 import type { FigureFoot, FigureFootPose, FootPoint } from "./sortieGarcon";
 
 export type MarcheKind = "avance" | "recule" | "double";
@@ -85,8 +85,11 @@ export function sampleMarchePaire(beat: number, follower: boolean, rest: Record<
     const ahead = dir > 0;
     const gait = gaitStep(raw, { x: 0, z: dir * m.step }, 0, ahead ? m.forwardRoll : m.backRoll);
     const n = neutral[side];
-    // A moving left foot opens a little to its left (outer lane in quinconce), as in the ida e volta.
-    const open = side === "L" && raw > 0 && raw < 1 ? m.aside * smooth(raw / 0.25) * (1 - smooth((raw - 0.75) / 0.25)) : 0;
+    // A moving left foot opens a little to its left (outer lane in quinconce), as in the ida e volta. #230: when the leader
+    // walks back, the follower's right foot, coming forward past his planted right foot, opens as much to her right: the
+    // couple lower and further apart, the two bent right knees brushed as they passed (femurs within a millimetre).
+    const outward = side === "L" ? 1 : follower && kind === "recule" ? -1 : 0;
+    const open = outward * (raw > 0 && raw < 1 ? m.aside * smooth(raw / 0.25) * (1 - smooth((raw - 0.75) / 0.25)) : 0);
     moved[side] = dir * m.step * gait.progress;
     feet[side] = { x: n.x + open, z: n.z + moved[side], yaw: 0, lift: gait.lift, pitch: gait.pitch, pivot: gait.pivot };
     const onto = smooth((b - w.weightFrom) / (w.weightEnd - w.weightFrom));
@@ -112,5 +115,7 @@ export function sampleMarchePaire(beat: number, follower: boolean, rest: Record<
   return { beat: b, action, moving, feet, root, rootYaw: 0, chestYaw: 0,
     loadR, loadL: 1 - loadR, support: (loadR >= 0.5 ? "R" : "L") as FigureFoot, transfer: null,
     coupling: IDA_PAIR.coupling * Math.min(1, Math.hypot(o.x, o.z) / 0.05),
-    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway };
+    kneeCap: IDA_PAIR.kneeCap, rotationCap: IDA_PAIR.rotationCap, dip: IDA_PAIR.dip, sway: IDA_PAIR.sway,
+    // #230: the pelvis keeps the height of the basic step.
+    holdLevel: PAIR_HOLD };
 }

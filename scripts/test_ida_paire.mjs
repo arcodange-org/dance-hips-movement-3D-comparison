@@ -232,7 +232,8 @@ for (const placement of ['quinconce', 'reference']) for (const styleKey of STYLE
       if (f.model.lift[side] > 1e-6) near(stats['load' + side], 0);
       // Feet forward along the knees; #49: they only pitch in the vertical plane of their yaw.
       const forward = footAxis(f, side), yaw = sample.feet[side].yaw + (i ? Math.PI : 0);
-      const pitch = sample.feet[side].pitch ?? 0, flat = Math.hypot(forward.x, forward.z);
+      // #231: the leader keeps his feet flat in every pair figure.
+      const pitch = i ? sample.feet[side].pitch ?? 0 : 0, flat = Math.hypot(forward.x, forward.z);
       near(flat, Math.cos(pitch), 1e-6, `foot pitch ${styleKey} ${beat} ${side}`);
       near(forward.x / flat, Math.sin(yaw), 1e-6, `foot axis x ${styleKey} ${beat} ${side}`);
       near(forward.z / flat, Math.cos(yaw), 1e-6, `foot axis z ${styleKey} ${beat} ${side}`);

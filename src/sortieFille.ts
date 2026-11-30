@@ -1,7 +1,7 @@
 import { HIP_WIDTH } from "./anatomy";
 import { SORTIE_GINGA_CAP, gingaWindow, type FigureFoot, type FigureFootPose, type FootPoint } from "./sortieGarcon";
-import { gaitStep } from "./gait";
-import { COUPLE_DZ, KNEE_ROOM, placementOffset, startCoupling, endCoupling, type CouplePlacement, type PlacementOffset } from "./placement";
+import { gaitStep, GAIT } from "./gait";
+import { COUPLE_DZ, KNEE_ROOM, PAIR_LOWER, placementOffset, startCoupling, endCoupling, type CouplePlacement, type PlacementOffset } from "./placement";
 
 export type SortieFilleVariant = "hook" | "back";
 export const SORTIE_FILLE_BEATS = 5;
@@ -167,8 +167,10 @@ export function sampleSortieFille(beat: number, follower: boolean,
     // advancing G knee (quinconce, measured on the GLB).
     { foot: "R", target: { x: .07, z: firstFollowerZ }, body: { x: 0, z: firstFollowerZ * .7 } },
     { foot: "L", target: { x: secondFollowerX, z: back ? .13 : -.06 * touch }, body: { x: back ? .22 : .33 * secondFollowerX / .55, z: back ? -.005 : -.12 } },
-    // #105: her pelvis stops 3 cm in front of her D3 so that the upper thighs touch despite the stagger.
-    { foot: "R", target: approach, body: { x: mix(back ? .36 : .43, back ? .32 : .40, touch), z: approach.z + .03 + 2 * KNEE_ROOM } },
+    // #105: her pelvis stops 3 cm in front of her D3 so that the upper thighs touch despite the stagger. #230: the couple
+    // dances `PAIR_LOWER` lower, and her bent knee reaches about that much further forward: her pelvis stops that much
+    // further back, the thighs touching without pressing into each other (hook −4.4 mm, back −0.6 mm; −12 mm otherwise).
+    { foot: "R", target: approach, body: { x: mix(back ? .36 : .43, back ? .32 : .40, touch), z: approach.z + .03 + 2 * KNEE_ROOM + PAIR_LOWER } },
     // After her G4 the follower's pelvis stays 12 cm behind it and 6 cm towards her D (#105): over her
     // G, her pelvis drops between her crossed feet and her G knee meets the leader's (amplitude 2).
     { foot: "L", target: mark, body: { x: .22, z: returnZ - .12 },
@@ -227,7 +229,11 @@ export function sampleSortieFille(beat: number, follower: boolean,
   const closeStart = Math.min(1, Math.hypot(o.x, o.z) / 0.05);
   // #88: the follower never leaves before the leader: her G2 waits for his hook (it used to open the way
   // first, sortieFilleHookLead earlier).
-  const delay = action.delay ?? (index === 1 ? sortieFilleHookLead(o) : 0);
+  // #231: the leader's feet stay flat, his G1 rises without a push-off of the heel and leaves the floor at the end of its
+  // push (`GAIT.push` of his flight, cut to the first steps' roll); her D1, whose flight is shorter, waited no more for it:
+  // she started her heel and left the floor before him (R24). She now starts as he leaves, and lands as before.
+  const leaderLift = GAIT.push * SORTIE_FILLE_FIRST_ROLL * .68;
+  const delay = action.delay ?? (index === 1 ? sortieFilleHookLead(o) : follower && index === 0 ? leaderLift : 0);
   // #88: synced with his hook, her G2 lands sooner to open the way in time.
   // #105: her D1 lands sooner too (it clears the leader's G1, R24 kept: it leaves with it), and the
   // leader's G5 marka is placed before her D5 marka joins it in the neutral quinconce.

@@ -63,8 +63,10 @@ const api = await import(bundle.href); unlinkSync(bundle);
   for (const hip of ['L', 'R']) {
     for (const [name, m] of [[api.GUIDE_GINGA_DEFAULT, today], ['marque', film]])
       assert.ok(m[hip].dessus < 0.1, `${name}: a hip goes and returns on a line seen from above (${m[hip].dessus} cm²)`);
+    // #230 (owner, 28 Nov. 2026: no bounce): seen from the side, the prototypes went round by their bounce; held at one
+    // height, they go forward and back there on a line (0.2 to 0.4 cm²). They keep their loop from above and from the front.
     for (const [name, m] of [['huit', angular], ['huitRond', round], ['huitInverse', other], ['huitAmple', large], ['huitGrand', larger]])
-      for (const view of ['dessus', 'face', 'profil']) assert.ok(m[hip][view] > 0.5, `${name}: hip ${hip} goes round seen from ${view} (${m[hip][view]} cm²)`);
+      for (const view of ['dessus', 'face']) assert.ok(m[hip][view] > 0.5, `${name}: hip ${hip} goes round seen from ${view} (${m[hip][view]} cm²)`);
     assert.ok(round[hip].dessus > 3 && large[hip].dessus > 2 * round[hip].dessus && larger[hip].dessus > 1.5 * large[hip].dessus, `sizes seen from above: ${round[hip].dessus} < ${large[hip].dessus} < ${larger[hip].dessus} cm²`);
     assert.ok(Math.abs(other[hip].dessus - round[hip].dessus) < 0.2 * round[hip].dessus, 'the other sense has the same size');
   }
@@ -127,8 +129,10 @@ const api = await import(bundle.href); unlinkSync(bundle);
   const [fToday, fF] = [fluid(today_), fluid('huitGrand')];
   for (const name of ['genoux', 'genouxQuart', 'genouxRond']) {
     const t = led(name);
-    assert.ok(t.fluidite.arretPart === 0 && t.fluidite.acceleration99 < fToday.acceleration99 && t.fluidite.acceleration99 < fF.acceleration99,
-      `${name}: never still, smoother (${t.fluidite.acceleration99} m/s² against ${fToday.acceleration99} today and ${fF.acceleration99} for F)`);
+    // #230 (owner, 28 Nov. 2026: no bounce): the knees no longer lead a vertical pulse, and the knee-led « 8 » is as smooth
+    // as the pelvis-led F (2.65 m/s² both); today's walk, without its bounce, is smoother (0.84) but stops on each beat.
+    assert.ok(t.fluidite.arretPart === 0 && t.fluidite.acceleration99 <= fF.acceleration99 + 0.005 && fToday.arretPart > 0,
+      `${name}: never still, no rougher than F (${t.fluidite.acceleration99} m/s² against ${fToday.acceleration99} today and ${fF.acceleration99} for F)`);
   }
   const g0 = led('genoux'), g2 = led('genouxRond');
   assert.ok(g0.genoux.auCentre.every(([l, r]) => Math.abs(l - r) < 2), `genoux: both knees bent alike at the centre (${JSON.stringify(g0.genoux.auCentre)})`);

@@ -579,12 +579,30 @@ Réf : `docs/retrospective-phase3-5.md` (pièges, raccourcis à tort, process am
 - [x] Son D au « 2 » : un pas en avant, pieds à plat en permanence, 17 cm derrière le talon de sa virgula (18 cm au plus de
   la ligne droite, 33 avant), genou D qui suit son pied jusqu'à 1,7, départ à 1,3 ; aucun os croisé ; son bassin varie de
   2,6 à 2,9 cm (pied à plat loin derrière), à reprendre avec le niveau plus bas de #230.
-- [ ] Films de son D, puis sortie du brouillon de #211.
-- [ ] Danser plus bas (#230) : niveaux candidats derrière `?essai=`, sur une branche à part.
-- [ ] Question au propriétaire : garder ou enlever le petit rebond du pas de base (1,4 cm) dans le quart.
+- [x] Films de son D ; #211 validé et fusionné le 28 nov.
+- [x] Danser plus bas : chantier #230 (ci-dessous).
+- [x] Le petit rebond du pas de base : enlevé le 28 nov. (#230).
 - [ ] Le pas de base qui suit le quart monte à 85,0 cm pendant un temps (raccord, déjà là avant).
 - [ ] Question ouverte : le quart seul (sans partenaire) reste en quatre temps.
 - [ ] R8 (pas du guideur de 54 cm) à revoir avec le centre du quart entre les danseurs.
+
+## La posture du couple : plus bas, sans rebond, le guideur à plat (#230, #231)
+
+- [x] Spec ([spec](spec-posture-basse.md)) ; issues #230 et #231.
+- [x] Sans rebond (décidé le 28 nov.) : `bounce` à 0 dans `GUIDE_GINGA` et `GUIDE_EIGHT` ; R12 et R30 réécrites ;
+  `test_ginga_couple` vérifie la hauteur plate du pas de base au lieu du rebond.
+- [x] Le bassin tenu au niveau du pas de base (`PAIR_HOLD`) : pas de base, marche, ida e volta, quart de tour.
+- [x] Le guideur pieds à plat dans toutes les figures (0,1° au plus sur le GLB).
+- [x] Candidats du niveau (`plusBas4`, `plusBas6`, `plusBas8`) et des talons de la suiveuse (`talons5`, `talons7`,
+  `talons9`, et `talonsMontent` pour l'autre lecture) derrière `?essai=`, filmés.
+- [x] Vote du 28 nov. : le couple 6 cm plus bas (`PAIR_LOWER`), par défaut ; les talons de la suiveuse abandonnés ;
+  interrupteurs retirés.
+- [x] R9 au nouveau niveau : les genoux D se dépassaient au « 2 » de la sortie garçon (17 cm) ; chaque danseur 5 cm
+  plus loin (`COUPLE_DZ` 0,29) : 11,4 cm.
+- [ ] Croisements d'os (`sonde_croisements_couple`) et R4, R33 mesurés au nouveau niveau.
+- [ ] Film de la version par défaut (avant/après, vue libre et vue du guideur) avant la fusion.
+- [ ] Le danseur seul : ses pieds et son niveau (question ouverte au propriétaire).
+- [ ] Les sorties tenues au niveau du pas de base (avec #228).
 
 ## « 1 2 » : le ginga de la hanche porte le pas de côté (#209)
 

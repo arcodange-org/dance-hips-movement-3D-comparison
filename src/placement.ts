@@ -11,11 +11,14 @@ export type CouplePlacement = "quinconce" | "face";
 /** Half the distance (m) between the two partners' frames, the same in every pair figure (the game mode chains them):
  * the placements below shift the feet from there. 0.20 with the nearly straight legs the figures were calibrated
  * with (12° of knee flexion at most in the close couple); #203 (rule R43, minimum knee flexion of 30°, elected on 24
- * Nov. 2026): the bent knees stand about 6 cm further forward, each dancer stands 4 cm further back. The steps keep
- * their length in each dancer's own frame and the D/D arrivals of the sorties, computed from this spacing, their
- * contacts; measured bone-clear by `scripts/sonde_croisements_couple.mjs`. */
-export const COUPLE_DZ = 0.24;
-/** #203: how much further back (m) each dancer stands than in the figures as calibrated (0.20). */
+ * Nov. 2026): the bent knees stand about 6 cm further forward, each dancer stands 4 cm further back (0.24). #230 (the
+ * couple 6 cm lower, `PAIR_LOWER`, elected on 28 Nov. 2026): the knees, bent about 55° in the basic step, stand about
+ * 7 cm further forward again, each dancer 5 cm further back: at the D/D arrival of the sortie garçon the two right
+ * knees side by side again (R9: 11.4 cm, 17 cm at 0.24), not past each other. The steps keep their length in each
+ * dancer's own frame and the D/D arrivals of the sorties, computed from this spacing, their contacts; measured
+ * bone-clear by `scripts/sonde_croisements_couple.mjs`. */
+export const COUPLE_DZ = 0.29;
+/** #203, #230: how much further back (m) each dancer stands than in the figures as calibrated (0.20). */
 export const KNEE_ROOM = COUPLE_DZ - 0.20;
 export const DEFAULT_PLACEMENT: CouplePlacement = "quinconce";
 export const PLACEMENT_OFFSETS: Record<CouplePlacement | "reference", PlacementOffset> = {
@@ -73,3 +76,20 @@ export function endCoupling(beat: number, offset: PlacementOffset): number {
   const t = Math.max(0, Math.min(1, (beat - 3) / 0.8));
   return closeness * t * t * (3 - 2 * t);
 }
+
+/** #211, #230 (owner, 28 Nov. 2026: the pelvis keeps its height, no bounce): a pair figure that holds the pelvis at the
+ * level of the basic step (`holdLevel`, src/pose.ts): the style's level floored at `dip` (m), the legs' reach from where
+ * the feet stand lowering it through a smooth minimum of `soft` (m). The basic step, the walks, the ida e volta and the
+ * quarter turn hold it; the sorties do not yet (#228). */
+export const PAIR_HOLD = { dip: -0.03, soft: 0.01 };
+/** #230 (owner, 28 Nov. 2026, chosen among 4, 6 and 8 cm): the couple dances this much lower (m) in all its figures, the
+ * knees bending more under the same floor (R43); it gives the held figures their reach when the steps are long. */
+export const PAIR_LOWER = -0.06;
+/** #230 (owner, 30 Nov. 2026: lower by sitting back, the chest coming back towards the partner): in its pair figures each
+ * dancer's pelvis tips forward on the hip joints by this much (rad), the trunk with it: the seat goes back, the chest comes
+ * forward, the legs stay where they were (the hip joints do not move, the knees stay clear of the partner's). The plexus
+ * lean (`PLEXUS`, src/pose.ts) keeps its own room on top. Moving the pelvis itself back instead brought the bent knees
+ * back by only about 0.6 cm per cm, the chests parting by 1 cm for each: 4 cm back cost about 10° more lean for the same
+ * plexus (measured on the GLB). 0.13 (7.4°): at 0.12 the thigh, turning a little on itself with the pelvis, brushed the
+ * partner's kneecap in the double (tarraxinha, one sample, within a millimetre); 0.10 to 0.14 otherwise alike. */
+export const PAIR_HINGE = 0.13;

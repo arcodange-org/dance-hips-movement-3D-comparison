@@ -4,7 +4,7 @@
  * them. In the close couple the follower's pelvis mirrors the leader's (coupled pelvises, #28), so the
  * interleaved knees travel side by side instead of meeting.
  * GLB coordinates: left +x, forward +z, in each dancer's own outer frame. */
-import { COUPLE_DZ, placementOffset, type CouplePlacement, type PlacementOffset } from "./placement";
+import { COUPLE_DZ, placementOffset, PAIR_HOLD, type CouplePlacement, type PlacementOffset } from "./placement";
 import { idaNeutral } from "./idaPaire";
 import { travelOffset, swingLift } from "./styles";
 import type { FigureFoot, FigureFootPose, FootPoint } from "./sortieGarcon";
@@ -49,5 +49,7 @@ export function samplePlacePaire(beat: number, follower: boolean, rest: Record<F
   return { beat: b, feet, root, chestYaw: 0, cyclic: true as const,
     coupling: PLACE_PAIR.coupling * Math.min(1, Math.hypot(o.x, o.z) / 0.05),
     rotationCap: PLACE_PAIR.rotationCap, kneeCap: PLACE_PAIR.kneeCap, dip: PLACE_PAIR.dip,
-    styleSway: PLACE_PAIR.styleSway };
+    styleSway: PLACE_PAIR.styleSway,
+    // #230 (owner, 28 Nov. 2026: no bounce): the pelvis held at its level, as in the quarter turn (`holdLevel`, src/pose.ts).
+    holdLevel: PAIR_HOLD };
 }

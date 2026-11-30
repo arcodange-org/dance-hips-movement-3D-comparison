@@ -18,7 +18,7 @@ import { sampleInserted, sampleTouched, type Touch } from "./insertion";
 import { samplePlacePaire, PLACE_PAIR_DZ } from "./placePaire";
 import { SORTIE_GARCON_PAIR_DZ } from "./sortieGarcon";
 import { SORTIE_FILLE_PAIR_DZ } from "./sortieFille";
-import { placementOffset, placementScale, type CouplePlacement } from "./placement";
+import { placementOffset, placementScale, PAIR_HINGE, PAIR_LOWER, type CouplePlacement } from "./placement";
 import { gaitStep, GAIT } from "./gait";
 import { isolationAt, isolationBeats, ISOLATION_KNEE, NECK_PIVOT, type IsolationId, type IsolationPose, type IsolationSettings } from "./isolations";
 import { TORSO_JOINTS } from "./rigJoints";
@@ -437,8 +437,10 @@ function kneeAngle(r: RigHandle, s: Side): number {
 }
 
 /** #51: tilt the spine towards the partner until this dancer's plexus marker reaches the middle of the
- * couple (minus half the contact gap). Both partners do the same, so their plexus markers meet. */
-function leanTowards(r: RigHandle, partner: { x: number; z: number }): void {
+ * couple (minus half the contact gap). Both partners do the same, so their plexus markers meet.
+ * #230: `sit` (rad) is the forward tilt the couple already takes by sitting back (`PAIR_HINGE`): the lean keeps its own
+ * room above it. */
+function leanTowards(r: RigHandle, partner: { x: number; z: number }, sit = 0): void {
   const outer = r.root.parent!;
   const spine = r.spine as THREE.Object3D, chest = r.chest as THREE.Object3D;
   const marker = (): THREE.Vector3 => {
@@ -461,7 +463,7 @@ function leanTowards(r: RigHandle, partner: { x: number; z: number }): void {
       const t = Math.max(0, Math.min(1, (missing - PLEXUS.open) / PLEXUS.fade)); fadeOut = 1 - t * t * (3 - 2 * t);
       // Style posture first: a style already leaning forward (suave) keeps less room for the lean.
       const trunk = r.head.getWorldPosition(new THREE.Vector3()).sub(r.pelvis.getWorldPosition(new THREE.Vector3()));
-      fadeOut = Math.min(fadeOut, Math.max(0, PLEXUS.maxTrunk - trunk.angleTo(new THREE.Vector3(0, 1, 0))) / PLEXUS.maxLean);
+      fadeOut = Math.min(fadeOut, Math.max(0, PLEXUS.maxTrunk + sit - trunk.angleTo(new THREE.Vector3(0, 1, 0))) / PLEXUS.maxLean);
     }
     const pivot = outer.worldToLocal(spine.getWorldPosition(new THREE.Vector3()));
     const arm = Math.max(0.1, plexus.distanceTo(pivot));
@@ -541,6 +543,11 @@ export const onBeatShift = (o: { movement: MovementKey; sortie?: boolean; embrac
  * weight at once (the chain's bridge, an eighth of a beat). The figure and its changed form then share
  * the same phase up to the junction. Tabulated once per figure (`key`). */
 const GINGA_STEP = 1 / 64, GINGA_BEATS = 12, GINGA_SETTLED = 0.03;
+/** #230: the level (m) each style gives the pelvis in the pair figures: the mean of its vertical rhythm there (a quarter of
+ * its own, measured at amplitude 1); the rhythm itself is gone (owner, 28 Nov. 2026: no bounce). */
+export const PAIR_STYLE_LEVEL: Record<string, number> = { kizomba: -0.005, semba: -0.005, kompa: -0.015, tarraxinha: -0.0075, suave: -0.00875, zouk: -0.0075 };
+const pairLevel = (key: string, other: string | undefined, weight: number) =>
+  (PAIR_STYLE_LEVEL[key] ?? 0) + (other ? ((PAIR_STYLE_LEVEL[other] ?? 0) - (PAIR_STYLE_LEVEL[key] ?? 0)) * weight : 0);
 /** Vertical room (m, negative) a pair figure leaves by default under the pelvis (`dip`). */
 const GINGA_ROOM = -0.008;
 /** Beats over which the ginga fades out when a touch starts, and back in when it ends. */
@@ -879,7 +886,10 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   // The close-couple figure limits extra bounce/flexion; generic deep pulses can put
   // two opposing knees through one another. Leg reach still determines pelvis height.
   const styleRootY = r.root.position.y;
-  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, styleRootY * 0.25) : styleRootY;
+  // #230 (owner, 28 Nov. 2026: no bounce; the rebound is felt in the hips, never in the height): in the pair figures the
+  // pelvis keeps its style's level instead of following its vertical rhythm, the couple lower by `PAIR_LOWER`.
+  const level = pairLevel(o.styleKey, blend?.key, blend?.weight ?? 0);
+  const styleY = figure ? Math.max((figure as { dip?: number }).dip ?? -0.008, level) + PAIR_LOWER : styleRootY;
   const desiredKnee = { L: r.kneeL.rotation.x, R: r.kneeR.rotation.x };
   const ownPosture = STYLES[o.styleKey].posture, otherPosture = blend ? STYLES[blend.key].posture : ownPosture, bw = blend?.weight ?? 0;
   // #206: an exercise stands upright on soft knees, whatever the style.
@@ -926,6 +936,22 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     r.spine.rotation.z += r.isoLean.side; r.chest.rotation.z -= r.isoLean.side;
     r.spine.rotation.x -= r.isoLean.fore; r.chest.rotation.x += r.isoLean.fore;
   }
+  // #230 (owner, 30 Nov. 2026): the couple sits back, the pelvis tipping forward on the hip joints and the trunk with it,
+  // after the upper trunk's own compensation of the pelvis (`PAIR_HINGE`), towards the partner (without the plexus option
+  // the partner stands ahead in the dancer's frame). The pelvis takes the part along the root's forward, added to its pitch
+  // like the guide mode's residual at a junction (`pelvisOffset`), so that the two add up exactly; the sideways part (the
+  // partner off the root's forward: in the quarter turn the hips turn away and the chest still comes in) tips the trunk
+  // only (`torso`), about the same axis of the root's frame.
+  const torso = r.torso as THREE.Object3D | undefined;
+  torso?.quaternion.identity();
+  if (figure) {
+    const dx = partnerRoot ? partnerRoot.x - r.root.position.x : 0, dz = partnerRoot ? partnerRoot.z - r.root.position.z : 1;
+    const d = Math.hypot(dx, dz) || 1, ax = dz / d, az = -dx / d, yaw = r.root.rotation.y;
+    // The axis (up × towards the partner) in the root's frame (the root only turns about the vertical).
+    r.pelvis.rotation.x += PAIR_HINGE * (ax * Math.cos(yaw) - az * Math.sin(yaw));
+    const side = PAIR_HINGE * (ax * Math.sin(yaw) + az * Math.cos(yaw));
+    torso?.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1).applyQuaternion(r.pelvis.quaternion.clone().invert()), side);
+  }
   const se = figure ? 0 : sortieEnv(beat, o);
   if (se > 0) r.chest.rotation.y -= 0.22 * se * o.amp;
   // #51: with plexus contact the chest turns towards the partner (contraposition share) instead of
@@ -957,7 +983,7 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
   // #206: the arms hang during an exercise (no dance frame).
   applyDanceFrame(r, o.cadre && !iso);
   if (o.follower) applyFollowerFrame(r, o.cadre);
-  if (partnerRoot) leanTowards(r, partnerRoot);
+  if (partnerRoot) leanTowards(r, partnerRoot, figure ? PAIR_HINGE : 0);
   const activeIK = !!iso || !!figure || o.plant || o.travel > 0 || o.quarts || o.ida || o.corridinho;
   const footOrientations = {} as Record<Side, THREE.Quaternion>;
   // Height of the ankle that bounds the pelvis height (the ankle target itself, except in a rolled walk).
@@ -972,7 +998,8 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     // #73: outside the figures, the feet of a rolled walk carry a pitch from `plannedFeet` and roll like
     // figure feet; feet without a pitch (on the spot, solo ida, historical sorties) keep the style's rock.
     const rolled = !!figure || feet[s].pitch !== undefined;
-    const extra = rolled ? feet[s].pitch ?? 0 : s === "L" ? r.extraL : r.extraR;
+    // #231 (owner, 28 Nov. 2026): in pair the leader keeps his feet flat in every figure; the follower's feet roll as before.
+    const extra = figure && !o.follower ? 0 : rolled ? feet[s].pitch ?? 0 : s === "L" ? r.extraL : r.extraR;
     const flat = new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw);
     // #49: a figure foot rolls about its functional transverse axis (the GLB foot is turned out by
     // `toeOut`: rolling about the ankle's own x axis would also tip it sideways).
@@ -1096,11 +1123,12 @@ export function applyPose(r: RigHandle, model: PoseModel, clockBeat: number, opt
     // rising when the feet come together. The bounce comes on top, the same for both dancers.
     const hold = (figure as { holdLevel?: { dip: number; soft: number } } | null)?.holdLevel;
     if (hold) {
-      let under = Infinity;
+      // #230: the middle of the two hips, so that the pelvis's roll stays in the hips (the lower of the two lowered it).
+      let under = 0;
       for (const { s, hipOffset, reach2 } of bounds)
-        under = Math.min(under, soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y);
-      const level = under + Math.min(0, Math.max(hold.dip, styleRootY * 0.25)), lowest = Math.min(level, height);
-      height = lowest - hold.soft * Math.log(Math.exp(-(level - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
+        under += (soleHeight(model.legs[s].sole, new THREE.Quaternion().setFromAxisAngle(Y, feet[s].yaw)) + Math.sqrt(reach2) - hipOffset.y - r.root.position.y) / bounds.length;
+      const held = under + Math.min(0, Math.max(hold.dip, level)) + PAIR_LOWER, lowest = Math.min(held, height);
+      height = lowest - hold.soft * Math.log(Math.exp(-(held - lowest) / hold.soft) + Math.exp(-(height - lowest) / hold.soft));
     }
     r.root.position.y = height + (hold ? 0 : Math.min(0, styleY)) + bounce + (o.rootOffset?.y ?? 0);
     r.root.updateWorldMatrix(true, true);

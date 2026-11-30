@@ -253,7 +253,10 @@ console.log('PASS partage du placement des quarts en paire');
     const { end, roles } = await pelvisSession('quart', { styleKey });
     for (const [role, rows] of Object.entries(roles)) {
       const z = zoneOf(rows, -0.5, end + 1);
-      assert.equal(z.still, 0, `${styleKey} ${role}: the pelvis stands still ${z.still} beat`);
+      // #230 (no bounce): the height no longer moves, and as the quarter ends the pelvis, arriving over its support, turns
+      // its sway back at under 1 cm per beat for one sample (suave leader, 0.97 cm per beat at 2.125): R29, still open until
+      // the « 8 » is elected (#159). Held there: never more than one sample.
+      assert(z.still <= 1 / 48 + 1e-9, `${styleKey} ${role}: the pelvis stands still ${z.still} beat`);
       // Height and roll: semba's own bounce (in every figure, and in the passage to the basic step danced in suave).
       for (const key of ['a', 'aw', ...(styleKey === 'semba' ? [] : ['ay', 'ar'])])
         assert(z[key].value < LIMIT[key], `${styleKey} ${role}: ${key} ${z[key].value.toFixed(0)} at ${z[key].t.toFixed(2)} (≤ ${LIMIT[key]})`);

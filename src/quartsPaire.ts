@@ -2,7 +2,7 @@
  * GLB coordinates: left +x, forward +z. The couple frame is the leader's outer frame; the
  * follower's outer frame is translated by 2·QUARTS_PAIR_DZ along +z and turned by π. */
 import { gaitStep, GAIT } from "./gait";
-import { COUPLE_DZ, placementOffset, type CouplePlacement, type PlacementOffset } from "./placement";
+import { COUPLE_DZ, placementOffset, PAIR_HOLD, type CouplePlacement, type PlacementOffset } from "./placement";
 import type { FigureFoot, FigureFootPose, FootPoint } from "./sortieGarcon";
 
 export const QUARTS_BEATS = 16;
@@ -93,7 +93,7 @@ QUART_CANDIDATES.quatreTemps = QUART_FOUR;
 QUART_CANDIDATES.hauteurLibre = { ...QUART_ELECTED, hold: false };
 /** #211 (`hold`): the pelvis at the basic step's level (`dip`: its lowest, `PLACE_PAIR.dip`), lowered by the legs' reach
  * through a smooth minimum `soft` (m) wide (`holdLevel` of `applyPose`). */
-export const QUART_HOLD = { dip: -0.03, soft: 0.01 };
+export const QUART_HOLD = PAIR_HOLD;
 
 /** #208 (`entreLesPas`): the leader's G knee points where its foot does (the virgula turned out to the left, the
  * pelvis not yet turned); his trailing D knee opens `right` rad outwards meanwhile, in proportion; the follower's D

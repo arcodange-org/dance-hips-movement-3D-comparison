@@ -15,6 +15,8 @@
  * la tenue sur le côté reste une option de l'app (`?tenue=cote`, `TENUE` dans src/upperBody.ts).
  * Exercices d'isolation (#206) : votes des 24 et 25 novembre 2026 (amplitude moyenne ; trois vitesses, posé puis fluide ;
  * le huit qui alterne glisse et tourne, une mesure chacun) devenus le comportement ; leurs interrupteurs retirés.
+ * Posture du couple (#230, #231) : le couple 6 cm plus bas choisi le 28 novembre 2026 (`PAIR_LOWER` dans src/placement.ts) ;
+ * `plusBas4`, `plusBas6`, `plusBas8` retirés ; les talons de la suiveuse (`talons5|7|9`, `talonsMontent`) abandonnés.
  * Pointes et talons (#216) : votes du 25 novembre 2026 (talons à mi-hauteur ; l'exercice des talons aux trois vitesses)
  * devenus le comportement ; `talonsBas` et `talonsTenue` retirés.
  * Le pied sur la plante (#225) : vote du 28 novembre 2026 (tour 18), les talons aux trois quarts, devenus le

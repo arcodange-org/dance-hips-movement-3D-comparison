@@ -129,8 +129,10 @@ for (const variant of variants) {
       // His D follows the same path; from the landing of his G3 on, the whole leader is unchanged.
       near(a[0].R.distanceTo(b[0].R), 0, 1e-9);
       if (beat >= 2.7) a[0].snapshot.forEach((value, i) => near(value, b[0].snapshot[i], 1e-9));
-      // R24: the follower never leaves before the leader (both leave at once, as before #127).
-      if (beat > 0 && beat <= .2) assert(a[0].L.distanceTo(start[0].L) > 0 || a[1].R.distanceTo(start[1].R) === 0, `virgula: the leader's G leaves with the follower's D (${beat})`);
+      // R24: the follower never leaves before the leader (both leave at once, as before #127). #231: his foot flat, his G
+      // leaves at the end of its push-off; her D1 starts then. A nanometre is the rounding of the leg solver (her standing
+      // foot reads 3e-17 m before it leaves; it read his then, by chance, when his heel no longer rose).
+      if (beat > 0 && beat <= .2) assert(a[0].L.distanceTo(start[0].L) > 1e-9 || a[1].R.distanceTo(start[1].R) <= 1e-9, `virgula: the leader's G leaves with the follower's D (${beat})`);
     }
     assert(chestDrift < 1 * Math.PI / 180, `virgula: leader's chest keeps its direction (${chestDrift})`);
     assert(pelvisPeak > 8 * Math.PI / 180, `virgula: pelvis opening (${pelvisPeak})`);
